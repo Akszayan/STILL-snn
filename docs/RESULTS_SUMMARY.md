@@ -1,8 +1,16 @@
 # STILL — Complete Experimental Results & Reproducibility Report
 
 **Project:** STILL (*Spike-Timed Incremental Local Learning*)  
-**Repository:** `still-snn` (`/home/akszayan/STILL_ws`)  
-**Scope:** Software-only comparative study of Spiking Neural Networks (LIF + local 3-factor plasticity) vs. Conventional Neural Networks (GRU + Adam/replay/EWC) for continual learning in adaptive mobile robot navigation.
+**Repository:** `STILL-snn` (`https://github.com/Akszayan/STILL-snn`)  
+**Scope:** Software-only comparative study of Spiking Neural Networks (multi-timescale PLIF + OTTT neuron-local plasticity) vs. Conventional Neural Networks (MLP, GRU, TCN + Adam/ER/DER++/A-GEM) for continual learning in adaptive mobile robot navigation.
+
+> **Technical Nomenclature Key (mapping public names in `README.md` & `docs/figures/` to raw JSON keys below):**  
+> - **STILL (OTTT + Meta + AGMP):** `SNNv2_full_*` / `V2_full_*` — multi-timescale PLIF (`T=4`, direct input), `1,376 B` OTTT traces, 3-layer zero-backprop local plasticity, per-neuron RMS + metaplasticity + soft astrocyte gate  
+> - **STILL (Frozen-Encoder Local):** `SNNv2_frozen_fc1` — same with `fc1` frozen online  
+> - **STILL (OTTT-ER):** `SNNv2_fc1_256k` — 3-layer local OTTT + experience replay without metaplasticity/AGMP  
+> - **STILL (OTTT + DER++):** `SNNv2_DERpp_256k` — zero-backprop logit-distillation + ground-truth replay  
+> - **STILL-DenseTrace (`T=8`, δ-Rate):** `SNNv1_*` — earlier homogeneous-LIF baseline with `84,672 B` dense `O(N·M)` traces  
+> - **MLP / GRU / TCN Baselines:** `MLP_*`, `GRU_*`, `TCN_*`, `B1_Nav2` (classical Nav2 MPPI), `B3_GRU_no_replay` (`GRU Online FT, 0 B`), `B4_GRU_replay` (`GRU ER, 256 KiB`)
 
 > **NeuroBench System Track Disclosure:**  
 > `System Track: not reported (software-only, no physical neuromorphic hardware measured).`  

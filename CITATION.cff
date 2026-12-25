@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "STILL: Spike-Timed Incremental Local Learning for Adaptive Mobile Robot Navigation"
+message: "If you use this codebase, benchmark suite, or experimental results, please cite it using this metadata."
+type: software
+authors:
+  - alias: Akszayan
+repository-code: "https://github.com/Akszayan/STILL-snn"
+license: MIT
+keywords:
+  - spiking-neural-networks
+  - continual-learning
+  - neuromorphic-robotics
+  - local-plasticity
+  - mobile-robot-navigation
+  - ros2
+  - gazebo
+  - nav2
+  - online-learning
