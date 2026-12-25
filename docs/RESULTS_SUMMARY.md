@@ -317,3 +317,40 @@ Because `x_t` already contains frame-to-frame closing speed (`ΔLiDAR`), **`MLP_
 | `STILL v1 (T=8)` | `0.855` | `0.886` | `0.901` | `1,173 Hz` |
 
 *(Reproduce Tier-1: `PYTHONPATH= .venv/bin/python still_ml/runners/run_tier1_bench.py --ep-dir results/episodes_v2 --seeds 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 --workers 10`)*
+
+---
+
+## 10. Fair Continual-Learning Stress-Proof Suite (`0 B → 256 KiB`, Raw `40`-dim, `kWTA`, Sparse Labels)
+*Artifacts:* `results/stress_proof_summary.json`, `results/stress_phase_diagram.png`, `results/stress_kwta_sparse.png`.  
+*Protocol:* `n=15` matched seeds × 3 curricula (`ABCA`, `CBAC`, `ABCBCA`) = **`45` runs/point**, `10,000` stratified bootstraps (`rliable` IQM), Holm-Bonferroni corrected paired Wilcoxon tests. Why this matters: at `460 B/entry`, `256 KiB` holds `569` frames (`12%` of the `4,725`-frame `A+B+C` stream), masking true lifelong memory pressure. This suite maps the **exact phase boundary** from `0%` to `12%` replay, drops precomputed `ΔLiDAR` (`40`-dim raw stream), sweeps soft `kWTA` sparsity, and tests sparse delayed supervision (`10%–25%` labeled frames).
+
+### 10a. Replay-Scarce Lifelong Curve (`76`-dim, `n=45` runs/pt)
+| Replay Bytes (% of Stream) | `MLP` IQM / Brier / `Δ1st` | `GRU` IQM / Brier / `Δ1st` | `SNNv2_full` IQM / Brier / `Δ1st` | `SNNv2_frozen_fc1` IQM / Brier / `Δ1st` | Winner & `p_holm` (vs `MLP` / vs `GRU`) |
+|---:|---|---|---|---|---|
+| **`0 B` (`0.0%`)** | `0.684` / `0.1653` / `-0.155` | `0.667` / `0.1289` / `-0.111` | **`0.713`** / **`0.1028`** / **`-0.086`** | **`0.724`** / **`0.0930`** / **`-0.076`** | **STILL v2** (`V2_frz1` `+0.069, p=1.95e-10`; `V2_full` `+0.059, p=7.17e-8`) |
+| `4 KiB` (`0.2%`) | `0.763` / `0.0953` / `-0.066` | `0.746` / `0.0926` / `-0.030` | `0.755` / **`0.0927`** / `-0.055` | `0.745` / `0.0929` / `-0.054` | Tie vs `MLP` (`p=1.00`) |
+| `8 KiB` (`0.4%`) | `0.810` / `0.0890` / `-0.034` | `0.778` / `0.0891` / `-0.027` | **`0.815`** / **`0.0862`** / `-0.031` | `0.792` / **`0.0841`** / **`-0.023`** | Tie vs `MLP` (`p=1.00`); beats `GRU` (`+0.034, p=1.61e-7`) |
+| `16 KiB` (`0.7%`) | `0.829` / `0.0838` / `-0.016` | `0.794` / `0.0858` / `-0.024` | **`0.833`** / **`0.0813`** / `-0.027` | `0.803` / **`0.0803`** / `-0.021` | Tie vs `MLP` (`p=1.00`); beats `GRU` (`+0.032, p=4.56e-7`) |
+| `32 KiB` (`1.5%`) | **`0.853`** / `0.0798` / `+0.010` | `0.804` / `0.0854` / `-0.005` | `0.852` / **`0.0787`** / `-0.005` | `0.811` / `0.0790` / `-0.011` | Tie vs `MLP` (`p=1.00`); beats `GRU` (`+0.047, p=1.59e-12`) |
+| `64 KiB` (`3.0%`) | **`0.871`** / **`0.0756`** / `+0.018` | `0.820` / `0.0828` / `-0.006` | `0.859` / `0.0778` / `-0.003` | `0.818` / `0.0777` / `-0.015` | `MLP` ahead (`-0.013, p=1.28e-4`); beats `GRU` (`+0.040, p=4.60e-12`) |
+| `256 KiB` (`12%`) | **`0.886`** / **`0.0712`** / `+0.023` | `0.837` / `0.0821` / `+0.004` | `0.865` / `0.0752` / `+0.000` | `0.824` / `0.0762` / `-0.010` | `MLP` ahead (`-0.019, p=5.08e-9`); beats `GRU` (`+0.029, p=8.13e-11`) |
+
+*(Note: `0 B` unseen `Env U` AUROC: `SNNv2_frozen_fc1 0.526` / `SNNv2_full 0.506` vs `GRU 0.505` vs `MLP 0.455`. `Δ1st` = final first-environment AUROC minus Stage-0 baseline.)*
+
+### 10b. Raw-Stream Temporal-Memory Test (`40`-dim, NO `ΔLiDAR`, `n=45` runs/pt)
+*Offline Joint upper bounds (`40`-dim, `ABCA`, `n=15`):* `MLP_Joint = 0.903 [0.901, 0.904]` · `SNNv2_Joint = 0.894 [0.892, 0.896]` · `GRU_Joint = 0.876 [0.868, 0.881]`.
+
+| Replay Bytes | `MLP` | `GRU` | `TCN` | `SNNv2_full` | `SNNv2_frozen_fc1` | `SNNv2` vs `MLP` / `GRU` / `TCN` (`p_holm`) |
+|---:|---:|---:|---:|---:|---:|---|
+| **`0 B`** | `0.676` | `0.676` | `0.678` | **`0.716`** | **`0.731`** | **`V2_frz1`: `+0.081` vs `MLP` (`1.14e-12`), `+0.081` vs `GRU` (`3.30e-10`)** · `V2_full`: `+0.068` (`4.14e-7`) |
+| `16 KiB` | **`0.852`** | `0.802` | `0.711` | `0.846` | `0.822` | Tie vs `MLP` (`p=0.10`); beats `GRU` (`+0.042, 1.99e-11`), `TCN` (`+0.140, 1.14e-12`) |
+| `64 KiB` | **`0.873`** | `0.822` | `0.692` | `0.861` | `0.836` | `MLP` ahead (`-0.012, 1.11e-4`); beats `GRU` (`+0.041, 2.56e-12`), `TCN` (`+0.168, 1.14e-12`) |
+| `256 KiB` | **`0.883`** | `0.830` | `0.723` | `0.865` | `0.837` | `MLP` ahead (`-0.015, 6.92e-8`); beats `GRU` (`+0.037, 1.14e-12`), `TCN` (`+0.148, 1.14e-12`) |
+
+*Key honest discovery:* Even without `ΔLiDAR`, `MLP_Joint (40d)` still hit `0.903`, showing our current proximity-based risk labels are strongly spatial/Markovian — so the dominant advantage of STILL v2 appears in the **memory-scarce (`0 B → 32 KiB`) and zero-backprop stability** regimes rather than temporal-sequence decoding alone.
+
+### 10c. Soft `kWTA` Sparsity Sweep (`ABCA`, `n=15`) & Sparse Supervision (`76`-dim, `n=45`)
+- **Soft `kWTA` (`0 B` replay):** `dense (0.00): 0.716 [0.710, 0.723]` → `k=0.20: 0.724 [0.720, 0.731]` → **`k=0.35: 0.733 [0.728, 0.737]`** *(non-overlapping 95% CIs — sparsity helps stability when replay is absent!)*. With replay (`256 KiB`), dense (`0.849`) beats `kWTA` (`0.792–0.815`).
+- **Sparse supervision (`0 B` replay):** `lp=0.25`: `SNNv2_full 0.786` > `SNNv2_frozen_fc1 0.775` > `MLP 0.760` > `GRU 0.731`; `lp=0.10`: `SNNv2_full 0.791` > `SNNv2_frozen_fc1 0.783` > `MLP 0.780` > `GRU 0.742` *(numeric win; `p_holm=0.29` vs `MLP`)*. At `16 KiB, lp=0.10`: `SNNv2_full 0.811` crushes `GRU 0.780` (`p_holm=7.93e-9`) and closely trails `MLP 0.824` (`p_holm=0.0265`).
+
+*(Reproduce Stress-Proof Suite: `PYTHONPATH= .venv/bin/python still_ml/runners/run_stress_proof.py --ep-dir results/episodes_v2 --seeds 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 --curricula ABCA CBAC ABCBCA --workers 10`)*

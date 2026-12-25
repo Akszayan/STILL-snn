@@ -23,6 +23,10 @@ Full tables, errata, *NeuroBench* checklist, Holm-Bonferroni corrected Wilcoxon 
 - **Level-2 Closed-Loop Gazebo UI (`n=3` seeds, `72/72` clean stages, `288` episodes):**
   - On noisy dynamic **`Env C`**, classical `B1_Nav2` hit `83.3%` (`SPL 0.815`); **all 5 learned controllers hit `100.0%` (`SPL 0.973–0.981`)**.
   - On **`A_return`**, **`B3_GRU_no_replay`** forgot (`-8.3 pp`, `ΔSPL -0.088`, `ΔNear +37.0/ep`); **`V2_no_replay`** retained **`100.0%`** (`ΔSPL -0.008`, `ΔNear +4.7/ep`) with zero replay.
+- **Fair Stress-Proof Phase Boundary (Section 10, `0 B → 256 KiB`, `n=45` runs/pt):**
+  - At **`0 B` replay**, **STILL v2 decisively beats `MLP`, `GRU`, and `TCN`** — `76`-dim: `V2_frz1 0.724` / `V2_full 0.713` vs `MLP 0.684` (`p_holm ≤ 7.17e-8`, **2× less forgetting**, Brier `0.093–0.103` vs `0.165`); `40`-dim (no `ΔLiDAR`): `V2_frz1 0.731` vs `MLP 0.676` (`p_holm=1.14e-12`).
+  - From **`4–32 KiB` (`0.2%–1.5%` replay)**, zero-backprop `SNNv2_full` **statistically ties full-backprop `MLP + ER`** (`p_holm=1.00`, lower Brier at `8K–32K`) while beating `GRU` (`p_holm ≤ 1.61e-7`). Only at `≥ 64 KiB` (`3%–12%` of the entire dataset) does `MLP + ER` pull ahead (`0.871–0.886` vs `0.859–0.865`).
+  - Soft **`kWTA 0.35`** boosts `0 B` `ABCA` (`0.716 → 0.733`, non-overlapping 95% CIs).
 
 ## Quick Reproduction
 ```bash
@@ -42,4 +46,4 @@ PYTHONUNBUFFERED=1 ./scripts/run_level2_v2_matrix.sh "0 1 2" 45 4
 PYTHONPATH= .venv/bin/python scripts/analyze_level2_v2.py
 ```
 
-Key figures: `results/level1_v2_pareto.png`, `results/level1_v2_ablation.png`, `results/tier1_iqm_all14.png`, `results/tier1_rliable_profiles.png`, `results/tier1_calibration_reliability.png`, `results/level2_v2_metrics.png`, `results/level2_v2_trajectories.png`.
+Key figures: `results/stress_phase_diagram.png`, `results/stress_kwta_sparse.png`, `results/level1_v2_pareto.png`, `results/level1_v2_ablation.png`, `results/tier1_iqm_all14.png`, `results/tier1_rliable_profiles.png`, `results/tier1_calibration_reliability.png`, `results/level2_v2_metrics.png`, `results/level2_v2_trajectories.png`.
