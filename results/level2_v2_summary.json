@@ -1,0 +1,795 @@
+{
+  "stages": {
+    "A_base": {
+      "env": "A",
+      "variants": {
+        "B1_Nav2": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9793999999999999,
+          "spl_ci95_lo": 0.962415511501951,
+          "spl_ci95_hi": 0.9963844884980488,
+          "total_collisions": 0,
+          "collision_episodes": 0,
+          "collision_ep_rate": 0.0,
+          "mean_near_misses_per_ep": 15.833333333333334,
+          "near_misses_sem": 5.927380398104915,
+          "min_clearance_m": 0.236,
+          "mean_lin_jerk": 0.06966666666666667,
+          "pred_p50_ms": 0.0,
+          "pred_p99_ms": 0.0,
+          "mean_sparsity": 0.0,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 0
+        },
+        "B3_GRU_no_replay": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9779666666666667,
+          "spl_ci95_lo": 0.9606567017911103,
+          "spl_ci95_hi": 0.995276631542223,
+          "total_collisions": 0,
+          "collision_episodes": 0,
+          "collision_ep_rate": 0.0,
+          "mean_near_misses_per_ep": 11.666666666666666,
+          "near_misses_sem": 5.368727253570657,
+          "min_clearance_m": 0.226,
+          "mean_lin_jerk": 0.07033333333333334,
+          "pred_p50_ms": 0.9144576665534032,
+          "pred_p99_ms": 1.360003103208906,
+          "mean_sparsity": 0.0,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 129168
+        },
+        "B4_GRU_replay": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9763999999999999,
+          "spl_ci95_lo": 0.9582595151558888,
+          "spl_ci95_hi": 0.9945404848441111,
+          "total_collisions": 0,
+          "collision_episodes": 0,
+          "collision_ep_rate": 0.0,
+          "mean_near_misses_per_ep": 9.666666666666666,
+          "near_misses_sem": 4.205575904304747,
+          "min_clearance_m": 0.243,
+          "mean_lin_jerk": 0.0715,
+          "pred_p50_ms": 0.8826665000469802,
+          "pred_p99_ms": 1.3047897631383878,
+          "mean_sparsity": 0.0,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 390908
+        },
+        "V2_no_replay": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9784416666666668,
+          "spl_ci95_lo": 0.9610675988579906,
+          "spl_ci95_hi": 0.9958157344753429,
+          "total_collisions": 0,
+          "collision_episodes": 0,
+          "collision_ep_rate": 0.0,
+          "mean_near_misses_per_ep": 11.5,
+          "near_misses_sem": 4.927504746857484,
+          "min_clearance_m": 0.234,
+          "mean_lin_jerk": 0.06808333333333334,
+          "pred_p50_ms": 2.015644999801225,
+          "pred_p99_ms": 3.97467629331004,
+          "mean_sparsity": 0.33216964838128793,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 141876
+        },
+        "V2_full_256k": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9735833333333334,
+          "spl_ci95_lo": 0.9536117870885806,
+          "spl_ci95_hi": 0.9935548795780861,
+          "total_collisions": 0,
+          "collision_episodes": 0,
+          "collision_ep_rate": 0.0,
+          "mean_near_misses_per_ep": 14.25,
+          "near_misses_sem": 5.639585467250607,
+          "min_clearance_m": 0.207,
+          "mean_lin_jerk": 0.07133333333333335,
+          "pred_p50_ms": 2.179884333448475,
+          "pred_p99_ms": 3.9353413065661393,
+          "mean_sparsity": 0.33293977721346585,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 391656
+        },
+        "V2_full_1M": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.971225,
+          "spl_ci95_lo": 0.9505091644296636,
+          "spl_ci95_hi": 0.9919408355703364,
+          "total_collisions": 0,
+          "collision_episodes": 0,
+          "collision_ep_rate": 0.0,
+          "mean_near_misses_per_ep": 11.916666666666666,
+          "near_misses_sem": 4.402923156634957,
+          "min_clearance_m": 0.261,
+          "mean_lin_jerk": 0.06925,
+          "pred_p50_ms": 2.1400503332339817,
+          "pred_p99_ms": 4.00287372684943,
+          "mean_sparsity": 0.33286277071478604,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 1190216
+        }
+      }
+    },
+    "B_adapt": {
+      "env": "B",
+      "variants": {
+        "B1_Nav2": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9822166666666666,
+          "spl_ci95_lo": 0.9608511157435099,
+          "spl_ci95_hi": 1.0,
+          "total_collisions": 2331,
+          "collision_episodes": 4,
+          "collision_ep_rate": 0.3333333333333333,
+          "mean_near_misses_per_ep": 21.0,
+          "near_misses_sem": 10.494587349503727,
+          "min_clearance_m": 0.16,
+          "mean_lin_jerk": 0.10583333333333332,
+          "pred_p50_ms": 0.0,
+          "pred_p99_ms": 0.0,
+          "mean_sparsity": 0.0,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 0
+        },
+        "B3_GRU_no_replay": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9820666666666665,
+          "spl_ci95_lo": 0.9613441142515311,
+          "spl_ci95_hi": 1.0,
+          "total_collisions": 1773,
+          "collision_episodes": 4,
+          "collision_ep_rate": 0.3333333333333333,
+          "mean_near_misses_per_ep": 12.666666666666666,
+          "near_misses_sem": 5.2589510034383915,
+          "min_clearance_m": 0.16,
+          "mean_lin_jerk": 0.10149999999999999,
+          "pred_p50_ms": 0.9067063334479523,
+          "pred_p99_ms": 1.361539733380255,
+          "mean_sparsity": 0.0,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 129168
+        },
+        "B4_GRU_replay": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9809749999999999,
+          "spl_ci95_lo": 0.9588822818169264,
+          "spl_ci95_hi": 1.0,
+          "total_collisions": 4115,
+          "collision_episodes": 6,
+          "collision_ep_rate": 0.5,
+          "mean_near_misses_per_ep": 15.5,
+          "near_misses_sem": 6.357410374253551,
+          "min_clearance_m": 0.16,
+          "mean_lin_jerk": 0.10891666666666668,
+          "pred_p50_ms": 0.7100608332658945,
+          "pred_p99_ms": 1.0517179468513407,
+          "mean_sparsity": 0.0,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 390908
+        },
+        "V2_no_replay": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9843333333333334,
+          "spl_ci95_lo": 0.9662347677764302,
+          "spl_ci95_hi": 1.0,
+          "total_collisions": 4613,
+          "collision_episodes": 6,
+          "collision_ep_rate": 0.5,
+          "mean_near_misses_per_ep": 13.083333333333334,
+          "near_misses_sem": 4.818616570818399,
+          "min_clearance_m": 0.16,
+          "mean_lin_jerk": 0.10833333333333332,
+          "pred_p50_ms": 2.1320366666562527,
+          "pred_p99_ms": 4.023983189836144,
+          "mean_sparsity": 0.36680386274230825,
+          "mean_novelty_gain": 0.5047152571108361,
+          "total_bytes": 141876
+        },
+        "V2_full_256k": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9807166666666668,
+          "spl_ci95_lo": 0.9584095085283416,
+          "spl_ci95_hi": 1.0,
+          "total_collisions": 3666,
+          "collision_episodes": 6,
+          "collision_ep_rate": 0.5,
+          "mean_near_misses_per_ep": 16.166666666666668,
+          "near_misses_sem": 6.8896423504541735,
+          "min_clearance_m": 0.16,
+          "mean_lin_jerk": 0.108,
+          "pred_p50_ms": 2.1449428334866147,
+          "pred_p99_ms": 4.013509906812183,
+          "mean_sparsity": 0.37160515019936896,
+          "mean_novelty_gain": 0.5056790018818053,
+          "total_bytes": 391656
+        },
+        "V2_full_1M": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9821166666666666,
+          "spl_ci95_lo": 0.9601660908254334,
+          "spl_ci95_hi": 1.0,
+          "total_collisions": 2746,
+          "collision_episodes": 4,
+          "collision_ep_rate": 0.3333333333333333,
+          "mean_near_misses_per_ep": 12.916666666666666,
+          "near_misses_sem": 6.1698906396345885,
+          "min_clearance_m": 0.16,
+          "mean_lin_jerk": 0.1035,
+          "pred_p50_ms": 1.7561968334121048,
+          "pred_p99_ms": 3.867051726738282,
+          "mean_sparsity": 0.37682319891614685,
+          "mean_novelty_gain": 0.49326500860073086,
+          "total_bytes": 1190216
+        }
+      }
+    },
+    "C_adapt": {
+      "env": "C",
+      "variants": {
+        "B1_Nav2": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 0.8333333333333334,
+          "success_wilson_lo": 0.5519691377470266,
+          "success_wilson_hi": 0.9530348578161463,
+          "spl_mean": 0.8145500000000001,
+          "spl_ci95_lo": 0.572076768883421,
+          "spl_ci95_hi": 1.0,
+          "total_collisions": 3233,
+          "collision_episodes": 5,
+          "collision_ep_rate": 0.4166666666666667,
+          "mean_near_misses_per_ep": 83.08333333333333,
+          "near_misses_sem": 31.894822020465515,
+          "min_clearance_m": 0.16,
+          "mean_lin_jerk": 0.132,
+          "pred_p50_ms": 0.0,
+          "pred_p99_ms": 0.0,
+          "mean_sparsity": 0.0,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 0
+        },
+        "B3_GRU_no_replay": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9808,
+          "spl_ci95_lo": 0.9636621413225047,
+          "spl_ci95_hi": 0.9979378586774953,
+          "total_collisions": 2808,
+          "collision_episodes": 5,
+          "collision_ep_rate": 0.4166666666666667,
+          "mean_near_misses_per_ep": 43.75,
+          "near_misses_sem": 13.205901458565158,
+          "min_clearance_m": 0.16,
+          "mean_lin_jerk": 0.13975,
+          "pred_p50_ms": 0.9131474999056385,
+          "pred_p99_ms": 1.3627360399523998,
+          "mean_sparsity": 0.0,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 129168
+        },
+        "B4_GRU_replay": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9739749999999999,
+          "spl_ci95_lo": 0.9499033660782426,
+          "spl_ci95_hi": 0.9980466339217573,
+          "total_collisions": 4347,
+          "collision_episodes": 5,
+          "collision_ep_rate": 0.4166666666666667,
+          "mean_near_misses_per_ep": 64.25,
+          "near_misses_sem": 21.500924927250754,
+          "min_clearance_m": 0.16,
+          "mean_lin_jerk": 0.13891666666666666,
+          "pred_p50_ms": 0.7178008332478688,
+          "pred_p99_ms": 1.0318310667518442,
+          "mean_sparsity": 0.0,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 390908
+        },
+        "V2_no_replay": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9775,
+          "spl_ci95_lo": 0.957069404133249,
+          "spl_ci95_hi": 0.997930595866751,
+          "total_collisions": 4147,
+          "collision_episodes": 6,
+          "collision_ep_rate": 0.5,
+          "mean_near_misses_per_ep": 54.916666666666664,
+          "near_misses_sem": 19.544610329430796,
+          "min_clearance_m": 0.16,
+          "mean_lin_jerk": 0.13941666666666666,
+          "pred_p50_ms": 2.1325178331608186,
+          "pred_p99_ms": 3.9424996001647137,
+          "mean_sparsity": 0.36445024030060696,
+          "mean_novelty_gain": 0.5079336126749853,
+          "total_bytes": 141876
+        },
+        "V2_full_256k": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.972525,
+          "spl_ci95_lo": 0.9503828014719974,
+          "spl_ci95_hi": 0.9946671985280026,
+          "total_collisions": 6284,
+          "collision_episodes": 6,
+          "collision_ep_rate": 0.5,
+          "mean_near_misses_per_ep": 50.75,
+          "near_misses_sem": 19.207844436031543,
+          "min_clearance_m": 0.16,
+          "mean_lin_jerk": 0.12424999999999999,
+          "pred_p50_ms": 2.162567833617383,
+          "pred_p99_ms": 3.9869110398922203,
+          "mean_sparsity": 0.3812800166787123,
+          "mean_novelty_gain": 0.5071970166597477,
+          "total_bytes": 391656
+        },
+        "V2_full_1M": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.978525,
+          "spl_ci95_lo": 0.9600993164128463,
+          "spl_ci95_hi": 0.9969506835871537,
+          "total_collisions": 4982,
+          "collision_episodes": 6,
+          "collision_ep_rate": 0.5,
+          "mean_near_misses_per_ep": 60.083333333333336,
+          "near_misses_sem": 17.563503107698686,
+          "min_clearance_m": 0.16,
+          "mean_lin_jerk": 0.16749999999999998,
+          "pred_p50_ms": 1.9125211668627646,
+          "pred_p99_ms": 3.9537181796610352,
+          "mean_sparsity": 0.382833636925716,
+          "mean_novelty_gain": 0.4963832738176727,
+          "total_bytes": 1190216
+        }
+      }
+    },
+    "A_return": {
+      "env": "A",
+      "variants": {
+        "B1_Nav2": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9689666666666666,
+          "spl_ci95_lo": 0.9468866897847336,
+          "spl_ci95_hi": 0.9910466435485997,
+          "total_collisions": 0,
+          "collision_episodes": 0,
+          "collision_ep_rate": 0.0,
+          "mean_near_misses_per_ep": 18.833333333333332,
+          "near_misses_sem": 9.9398443172167,
+          "min_clearance_m": 0.176,
+          "mean_lin_jerk": 0.08033333333333333,
+          "pred_p50_ms": 0.0,
+          "pred_p99_ms": 0.0,
+          "mean_sparsity": 0.0,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 0
+        },
+        "B3_GRU_no_replay": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 0.9166666666666666,
+          "success_wilson_lo": 0.646120088858883,
+          "success_wilson_hi": 0.9851349055950829,
+          "spl_mean": 0.8896666666666667,
+          "spl_ci95_lo": 0.7104695816293707,
+          "spl_ci95_hi": 1.0,
+          "total_collisions": 0,
+          "collision_episodes": 0,
+          "collision_ep_rate": 0.0,
+          "mean_near_misses_per_ep": 48.666666666666664,
+          "near_misses_sem": 22.545688741044945,
+          "min_clearance_m": 0.16,
+          "mean_lin_jerk": 0.07358333333333335,
+          "pred_p50_ms": 0.8601335000643454,
+          "pred_p99_ms": 1.2783629832085803,
+          "mean_sparsity": 0.0,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 129168
+        },
+        "B4_GRU_replay": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9784666666666667,
+          "spl_ci95_lo": 0.9612557411427185,
+          "spl_ci95_hi": 0.9956775921906149,
+          "total_collisions": 0,
+          "collision_episodes": 0,
+          "collision_ep_rate": 0.0,
+          "mean_near_misses_per_ep": 9.25,
+          "near_misses_sem": 5.7776017358573455,
+          "min_clearance_m": 0.206,
+          "mean_lin_jerk": 0.06466666666666666,
+          "pred_p50_ms": 0.6962568331800867,
+          "pred_p99_ms": 1.0167606864918828,
+          "mean_sparsity": 0.0,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 390908
+        },
+        "V2_no_replay": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9708166666666666,
+          "spl_ci95_lo": 0.9505029883096637,
+          "spl_ci95_hi": 0.9911303450236694,
+          "total_collisions": 0,
+          "collision_episodes": 0,
+          "collision_ep_rate": 0.0,
+          "mean_near_misses_per_ep": 16.166666666666668,
+          "near_misses_sem": 5.882476974331081,
+          "min_clearance_m": 0.227,
+          "mean_lin_jerk": 0.06833333333333334,
+          "pred_p50_ms": 2.0999106665537206,
+          "pred_p99_ms": 3.871131139903809,
+          "mean_sparsity": 0.36350267777167006,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 141876
+        },
+        "V2_full_256k": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9624083333333334,
+          "spl_ci95_lo": 0.9362887097635575,
+          "spl_ci95_hi": 0.9885279569031094,
+          "total_collisions": 0,
+          "collision_episodes": 0,
+          "collision_ep_rate": 0.0,
+          "mean_near_misses_per_ep": 31.0,
+          "near_misses_sem": 11.866045268033925,
+          "min_clearance_m": 0.167,
+          "mean_lin_jerk": 0.07758333333333334,
+          "pred_p50_ms": 2.1362939999107766,
+          "pred_p99_ms": 3.9544740732253563,
+          "mean_sparsity": 0.37860767189501304,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 391656
+        },
+        "V2_full_1M": {
+          "num_seeds": 3,
+          "num_episodes": 12,
+          "success_mean": 1.0,
+          "success_wilson_lo": 0.7575059933447592,
+          "success_wilson_hi": 1.0,
+          "spl_mean": 0.9718166666666667,
+          "spl_ci95_lo": 0.9517883644105782,
+          "spl_ci95_hi": 0.9918449689227551,
+          "total_collisions": 0,
+          "collision_episodes": 0,
+          "collision_ep_rate": 0.0,
+          "mean_near_misses_per_ep": 16.25,
+          "near_misses_sem": 5.331616674484051,
+          "min_clearance_m": 0.257,
+          "mean_lin_jerk": 0.07,
+          "pred_p50_ms": 1.8300574997738295,
+          "pred_p99_ms": 3.9010580335282916,
+          "mean_sparsity": 0.38455581998825145,
+          "mean_novelty_gain": 1.0,
+          "total_bytes": 1190216
+        }
+      }
+    }
+  },
+  "wilcoxon_episode_level": {
+    "A_base": {
+      "V2_full_256k_vs_B4_GRU_replay_spl": {
+        "n": 12,
+        "mean_diff": -0.0028166666666666618,
+        "p_value": 0.5625
+      },
+      "V2_full_256k_vs_B4_GRU_replay_near": {
+        "n": 12,
+        "mean_diff": 4.583333333333333,
+        "p_value": 0.4375
+      },
+      "V2_full_1M_vs_B4_GRU_replay_spl": {
+        "n": 12,
+        "mean_diff": -0.005174999999999995,
+        "p_value": 0.5625
+      },
+      "V2_full_1M_vs_B4_GRU_replay_near": {
+        "n": 12,
+        "mean_diff": 2.25,
+        "p_value": 0.5625
+      },
+      "V2_no_replay_vs_B3_GRU_no_replay_spl": {
+        "n": 12,
+        "mean_diff": 0.00047499999999999393,
+        "p_value": 0.84375
+      },
+      "V2_no_replay_vs_B3_GRU_no_replay_near": {
+        "n": 12,
+        "mean_diff": -0.16666666666666666,
+        "p_value": 0.8125
+      },
+      "V2_full_256k_vs_B1_Nav2_spl": {
+        "n": 12,
+        "mean_diff": -0.005816666666666664,
+        "p_value": 0.0625
+      },
+      "V2_full_256k_vs_B1_Nav2_near": {
+        "n": 12,
+        "mean_diff": -1.5833333333333333,
+        "p_value": 1.0
+      },
+      "B4_GRU_replay_vs_B1_Nav2_spl": {
+        "n": 12,
+        "mean_diff": -0.0030000000000000027,
+        "p_value": 0.15625
+      },
+      "B4_GRU_replay_vs_B1_Nav2_near": {
+        "n": 12,
+        "mean_diff": -6.166666666666667,
+        "p_value": 0.0625
+      }
+    },
+    "B_adapt": {
+      "V2_full_256k_vs_B4_GRU_replay_spl": {
+        "n": 12,
+        "mean_diff": -0.00025833333333333264,
+        "p_value": 0.75
+      },
+      "V2_full_256k_vs_B4_GRU_replay_near": {
+        "n": 12,
+        "mean_diff": 0.6666666666666666,
+        "p_value": 0.75
+      },
+      "V2_full_1M_vs_B4_GRU_replay_spl": {
+        "n": 12,
+        "mean_diff": 0.0011416666666666704,
+        "p_value": 0.75
+      },
+      "V2_full_1M_vs_B4_GRU_replay_near": {
+        "n": 12,
+        "mean_diff": -2.5833333333333335,
+        "p_value": 0.6875
+      },
+      "V2_no_replay_vs_B3_GRU_no_replay_spl": {
+        "n": 12,
+        "mean_diff": 0.0022666666666666577,
+        "p_value": 0.5
+      },
+      "V2_no_replay_vs_B3_GRU_no_replay_near": {
+        "n": 12,
+        "mean_diff": 0.4166666666666667,
+        "p_value": 1.0
+      },
+      "V2_full_256k_vs_B1_Nav2_spl": {
+        "n": 12,
+        "mean_diff": -0.0015000000000000013,
+        "p_value": 1.0
+      },
+      "V2_full_256k_vs_B1_Nav2_near": {
+        "n": 12,
+        "mean_diff": -4.833333333333333,
+        "p_value": 0.4375
+      },
+      "B4_GRU_replay_vs_B1_Nav2_spl": {
+        "n": 12,
+        "mean_diff": -0.0012416666666666687,
+        "p_value": 1.0
+      },
+      "B4_GRU_replay_vs_B1_Nav2_near": {
+        "n": 12,
+        "mean_diff": -5.5,
+        "p_value": 0.4375
+      }
+    },
+    "C_adapt": {
+      "V2_full_256k_vs_B4_GRU_replay_spl": {
+        "n": 12,
+        "mean_diff": -0.0014500000000000068,
+        "p_value": 0.84375
+      },
+      "V2_full_256k_vs_B4_GRU_replay_near": {
+        "n": 12,
+        "mean_diff": -13.5,
+        "p_value": 0.12890625
+      },
+      "V2_full_1M_vs_B4_GRU_replay_spl": {
+        "n": 12,
+        "mean_diff": 0.0045499999999999985,
+        "p_value": 0.84375
+      },
+      "V2_full_1M_vs_B4_GRU_replay_near": {
+        "n": 12,
+        "mean_diff": -4.166666666666667,
+        "p_value": 0.845703125
+      },
+      "V2_no_replay_vs_B3_GRU_no_replay_spl": {
+        "n": 12,
+        "mean_diff": -0.0032999999999999974,
+        "p_value": 0.59375
+      },
+      "V2_no_replay_vs_B3_GRU_no_replay_near": {
+        "n": 12,
+        "mean_diff": 11.166666666666666,
+        "p_value": 0.556640625
+      },
+      "V2_full_256k_vs_B1_Nav2_spl": {
+        "n": 12,
+        "mean_diff": 0.15797499999999998,
+        "p_value": 0.0625
+      },
+      "V2_full_256k_vs_B1_Nav2_near": {
+        "n": 12,
+        "mean_diff": -32.333333333333336,
+        "p_value": 0.46875
+      },
+      "B4_GRU_replay_vs_B1_Nav2_spl": {
+        "n": 12,
+        "mean_diff": 0.15942499999999998,
+        "p_value": 0.15625
+      },
+      "B4_GRU_replay_vs_B1_Nav2_near": {
+        "n": 12,
+        "mean_diff": -18.833333333333332,
+        "p_value": 0.607421875
+      }
+    },
+    "A_return": {
+      "V2_full_256k_vs_B4_GRU_replay_spl": {
+        "n": 12,
+        "mean_diff": -0.01605833333333333,
+        "p_value": 0.03125
+      },
+      "V2_full_256k_vs_B4_GRU_replay_near": {
+        "n": 12,
+        "mean_diff": 21.75,
+        "p_value": 0.15625
+      },
+      "V2_full_1M_vs_B4_GRU_replay_spl": {
+        "n": 12,
+        "mean_diff": -0.006649999999999989,
+        "p_value": 0.4375
+      },
+      "V2_full_1M_vs_B4_GRU_replay_near": {
+        "n": 12,
+        "mean_diff": 7.0,
+        "p_value": 0.3125
+      },
+      "V2_no_replay_vs_B3_GRU_no_replay_spl": {
+        "n": 12,
+        "mean_diff": 0.08114999999999999,
+        "p_value": 0.4375
+      },
+      "V2_no_replay_vs_B3_GRU_no_replay_near": {
+        "n": 12,
+        "mean_diff": -32.5,
+        "p_value": 0.09375
+      },
+      "V2_full_256k_vs_B1_Nav2_spl": {
+        "n": 12,
+        "mean_diff": -0.006558333333333342,
+        "p_value": 0.6875
+      },
+      "V2_full_256k_vs_B1_Nav2_near": {
+        "n": 12,
+        "mean_diff": 12.166666666666666,
+        "p_value": 0.4375
+      },
+      "B4_GRU_replay_vs_B1_Nav2_spl": {
+        "n": 12,
+        "mean_diff": 0.00949999999999999,
+        "p_value": 0.09375
+      },
+      "B4_GRU_replay_vs_B1_Nav2_near": {
+        "n": 12,
+        "mean_diff": -9.583333333333334,
+        "p_value": 0.625
+      }
+    }
+  },
+  "closed_loop_forgetting": {
+    "B1_Nav2": {
+      "delta_succ_pp": 0.0,
+      "delta_spl": -0.010433333333333294,
+      "delta_near_per_ep": 2.9999999999999982
+    },
+    "B3_GRU_no_replay": {
+      "delta_succ_pp": -8.333333333333337,
+      "delta_spl": -0.08829999999999993,
+      "delta_near_per_ep": 37.0
+    },
+    "B4_GRU_replay": {
+      "delta_succ_pp": 0.0,
+      "delta_spl": 0.002066666666666772,
+      "delta_near_per_ep": -0.4166666666666661
+    },
+    "V2_no_replay": {
+      "delta_succ_pp": 0.0,
+      "delta_spl": -0.007625000000000215,
+      "delta_near_per_ep": 4.666666666666668
+    },
+    "V2_full_256k": {
+      "delta_succ_pp": 0.0,
+      "delta_spl": -0.011174999999999935,
+      "delta_near_per_ep": 16.75
+    },
+    "V2_full_1M": {
+      "delta_succ_pp": 0.0,
+      "delta_spl": 0.000591666666666657,
+      "delta_near_per_ep": 4.333333333333334
+    }
+  },
+  "tf_jumps_total": 0
+}

@@ -1,0 +1,28 @@
+# Shared feature, target, and memory-budget contract for BOTH STILL (SNN) and GRU (ANN).
+# Neither branch may receive extra sensors, task IDs, or replay bytes.
+features:
+  num_lidar_sectors: 36          # 10 deg/bin min-pooled proximity in [0, 1]
+  include_delta_lidar: true      # frame-to-frame proximity change (captures closing speed)
+  lidar_max_range: 8.0
+  lidar_min_range: 0.16
+  max_linear_vel: 0.70
+  max_angular_vel: 2.80
+  total_dim: 76                  # 36 proximity + 36 delta + (v, w, sin_goal, cos_goal)
+
+targets:
+  num_output_sectors: 12         # 30 deg/bin ego-centric risk sectors
+  horizons_sec: [0.5, 1.0, 2.0]  # H=3 short-horizon collision/near-miss risk
+  total_dim: 36                  # 12 * 3 binary/probabilistic risk targets
+  sample_rate_hz: 10.0           # 0.1s per step -> max delay = 20 steps (2.0s)
+  near_miss_clearance_m: 0.42    # robot_radius (0.22m) + 0.20m safety margin
+  label_source: delayed_ego_observable  # ZERO oracle poses during online learning
+
+memory_budget:
+  # Strict byte-matched continual-learning budget (measured in Python via tracked bytes)
+  replay_buffer_max_bytes: 262144   # 256 KiB payload + metadata ceiling
+  target_param_count: 35000         # match SNN and GRU trainable params within +/-10%
+
+evaluation:
+  seeds: [0, 1, 2, 3, 4]
+  num_tuning_seed: 99
+  notify_task_boundaries: false

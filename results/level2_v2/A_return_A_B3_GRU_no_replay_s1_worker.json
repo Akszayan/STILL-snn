@@ -1,0 +1,24 @@
+{
+  "variant": "B3_GRU_no_replay",
+  "seed": 1,
+  "memory_bytes": {
+    "weights_bytes": 128912,
+    "state_bytes": 256,
+    "replay_bytes": 0,
+    "metadata_bytes": 0,
+    "total_bytes": 129168
+  },
+  "num_predictions": 1000,
+  "num_adaptations": 0,
+  "predict_latency_ms": {
+    "p50": 0.8879355000317446,
+    "p95": 1.307781749642345,
+    "p99": 1.4555385899302564
+  },
+  "adapt_latency_ms": {
+    "p50": 0.0,
+    "p99": 0.0
+  },
+  "mean_novelty_gain": 1.0,
+  "mean_sparsity": 0.0
+}

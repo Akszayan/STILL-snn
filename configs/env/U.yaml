@@ -1,0 +1,39 @@
+name: env_u_unseen
+world_name: still_env_u
+description: "Unseen holdout geometry and motion patterns for zero-shot generalization eval"
+arena_size: [10.0, 10.0]
+seed: 404
+spawn_pose: [-3.2, 3.2, 0.01, -0.7854]
+goals:
+  - [2.8, 2.8]
+  - [2.2, -2.8]
+  - [-2.8, -2.5]
+  - [0.0, -3.2]
+  - [-2.5, 0.5]
+static_obstacles:
+  - {name: wall_u1, shape: box, pos: [0.0, 1.8, 0.4], size: [3.2, 0.25, 0.8], yaw: 0.7854}
+  - {name: wall_u2, shape: box, pos: [-0.8, -1.8, 0.4], size: [3.2, 0.25, 0.8], yaw: -0.7854}
+  - {name: crate_u1, shape: box, pos: [2.8, 0.0, 0.3], size: [0.8, 0.8, 0.6], yaw: 0.0}
+dynamic_obstacles:
+  - name: mover_u1
+    radius: 0.23
+    length: 0.9
+    speed: 0.52
+    pattern: loop
+    waypoints: [[-2.8, -0.2], [0.0, 3.2], [2.8, -0.2], [0.0, -3.2]]
+  - name: mover_u2
+    radius: 0.23
+    length: 0.9
+    speed: 0.58
+    pattern: ping_pong
+    waypoints: [[-3.2, -3.0], [3.2, 3.0]]
+  - name: mover_u3
+    radius: 0.21
+    length: 0.9
+    speed: 0.46
+    pattern: ping_pong
+    waypoints: [[3.2, -2.5], [-3.2, 2.5]]
+lidar_noise:
+  gaussian_stddev: 0.02
+  sector_dropout_prob: 0.03
+  max_dropout_width: 2

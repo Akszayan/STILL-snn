@@ -1,0 +1,24 @@
+{
+  "variant": "B8a_SNN_gate_only",
+  "seed": 0,
+  "memory_bytes": {
+    "weights_bytes": 134528,
+    "state_bytes": 2144,
+    "replay_bytes": 169280,
+    "metadata_bytes": 84704,
+    "total_bytes": 390656
+  },
+  "num_predictions": 549,
+  "num_adaptations": 528,
+  "predict_latency_ms": {
+    "p50": 5.308181996952044,
+    "p95": 10.221780600113561,
+    "p99": 10.627692399866646
+  },
+  "adapt_latency_ms": {
+    "p50": 16.95234100043308,
+    "p99": 34.82200318005198
+  },
+  "mean_novelty_gain": 0.3593877693690168,
+  "mean_sparsity": 0.6839505523424171
+}

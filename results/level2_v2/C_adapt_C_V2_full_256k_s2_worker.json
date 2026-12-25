@@ -1,0 +1,25 @@
+{
+  "variant": "V2_full_256k",
+  "seed": 2,
+  "memory_bytes": {
+    "weights_bytes": 135748,
+    "state_bytes": 2288,
+    "replay_bytes": 249780,
+    "trace_bytes": 1376,
+    "metadata_bytes": 3840,
+    "total_bytes": 391656
+  },
+  "num_predictions": 1109,
+  "num_adaptations": 1088,
+  "predict_latency_ms": {
+    "p50": 1.2016830005450174,
+    "p95": 2.244846000212419,
+    "p99": 2.357141119755397
+  },
+  "adapt_latency_ms": {
+    "p50": 3.5064674998466216,
+    "p99": 8.741544720451193
+  },
+  "mean_novelty_gain": 0.516895900009348,
+  "mean_sparsity": 0.37397112466328003
+}

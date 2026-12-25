@@ -1,0 +1,9 @@
+name: reverse_CBAC
+description: "Reversed task-boundary-free curriculum to isolate order asymmetry: C -> B -> A -> C"
+stages:
+  - {env: C, episodes: 10, max_steps_per_episode: 600}
+  - {env: B, episodes: 10, max_steps_per_episode: 600}
+  - {env: A, episodes: 10, max_steps_per_episode: 600}
+  - {env: C, episodes: 5,  max_steps_per_episode: 600}
+probe_envs: [A, B, C, U]
+notify_task_boundaries: false

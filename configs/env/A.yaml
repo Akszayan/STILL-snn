@@ -1,0 +1,24 @@
+name: env_a_nominal
+world_name: still_env_a
+description: "Nominal static cluttered indoor arena, clean 2D LiDAR"
+arena_size: [10.0, 10.0]
+seed: 101
+spawn_pose: [-3.5, -3.5, 0.01, 0.7854]
+goals:
+  - [3.5, 3.5]
+  - [3.5, -3.5]
+  - [-3.5, 3.5]
+  - [0.0, 3.8]
+  - [3.8, 0.0]
+static_obstacles:
+  - {name: wall_a1, shape: box, pos: [-1.5, 1.0, 0.4], size: [2.8, 0.25, 0.8], yaw: 0.0}
+  - {name: wall_a2, shape: box, pos: [1.8, -1.2, 0.4], size: [3.0, 0.25, 0.8], yaw: 1.5708}
+  - {name: wall_a3, shape: box, pos: [-1.0, -2.2, 0.4], size: [2.2, 0.25, 0.8], yaw: 0.0}
+  - {name: pillar_a1, shape: cylinder, pos: [1.6, 2.2, 0.4], radius: 0.30, length: 0.8}
+  - {name: pillar_a2, shape: cylinder, pos: [-2.8, -0.6, 0.4], radius: 0.25, length: 0.8}
+  - {name: crate_a1, shape: box, pos: [2.8, 2.8, 0.3], size: [0.6, 0.6, 0.6], yaw: 0.3}
+dynamic_obstacles: []
+lidar_noise:
+  gaussian_stddev: 0.0
+  sector_dropout_prob: 0.0
+  max_dropout_width: 0

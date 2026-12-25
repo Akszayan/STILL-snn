@@ -1,0 +1,24 @@
+{
+  "variant": "B7_SNN_rep_only",
+  "seed": 0,
+  "memory_bytes": {
+    "weights_bytes": 134528,
+    "state_bytes": 2144,
+    "replay_bytes": 169280,
+    "metadata_bytes": 84672,
+    "total_bytes": 390624
+  },
+  "num_predictions": 996,
+  "num_adaptations": 975,
+  "predict_latency_ms": {
+    "p50": 4.344344999935856,
+    "p95": 8.936467750118027,
+    "p99": 9.88802695005688
+  },
+  "adapt_latency_ms": {
+    "p50": 10.82880900003147,
+    "p99": 27.99395807980545
+  },
+  "mean_novelty_gain": 1.0,
+  "mean_sparsity": 0.6125302037925837
+}

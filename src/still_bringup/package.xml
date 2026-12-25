@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>still_bringup</name>
+  <version>0.1.0</version>
+  <description>Launch files orchestrating Gazebo Sim 8, adapted TorQ-R1, Nav2 MPPI, collision_monitor, and STILL bridge.</description>
+  <maintainer email="akszayan@todo.todo">akszayan</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>still_description</exec_depend>
+  <exec_depend>still_sim</exec_depend>
+  <exec_depend>still_perception</exec_depend>
+  <exec_depend>still_predictor_bridge</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>xacro</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

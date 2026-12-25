@@ -1,0 +1,24 @@
+{
+  "variant": "B4_GRU_replay",
+  "seed": 1,
+  "memory_bytes": {
+    "weights_bytes": 128912,
+    "state_bytes": 256,
+    "replay_bytes": 261740,
+    "metadata_bytes": 0,
+    "total_bytes": 390908
+  },
+  "num_predictions": 918,
+  "num_adaptations": 897,
+  "predict_latency_ms": {
+    "p50": 0.5006349999803206,
+    "p95": 0.7163789498463301,
+    "p99": 0.7902503500827153
+  },
+  "adapt_latency_ms": {
+    "p50": 2.5757639996299986,
+    "p99": 5.122670919972732
+  },
+  "mean_novelty_gain": 1.0,
+  "mean_sparsity": 0.0
+}

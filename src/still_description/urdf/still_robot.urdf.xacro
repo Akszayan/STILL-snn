@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot name="still_r1" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- Feature flags for fast, controlled STILL experiments -->
+  <xacro:arg name="enable_cameras" default="false"/>
+  <xacro:arg name="enable_imu" default="false"/>
+  <xacro:arg name="enable_contact" default="true"/>
+  <xacro:arg name="lidar_noise_stddev" default="0.0"/>
+  <xacro:arg name="lidar_update_rate" default="20"/>
+
+  <!-- Materials & inertial macros (adapted from TorQ-R1) -->
+  <xacro:include filename="$(find still_description)/urdf/materials.xacro"/>
+  <xacro:include filename="$(find still_description)/urdf/inertial_matrix.xacro"/>
+
+  <!-- Robot chassis and wheels (Differential Drive) -->
+  <xacro:include filename="$(find still_description)/urdf/ack_diff.xacro"/>
+
+  <!-- Sensors (2D LiDAR always on; cameras/IMU optional; contact bumper for collision labels/metrics) -->
+  <xacro:include filename="$(find still_description)/urdf/sensors.xacro"/>
+
+  <!-- Gazebo Sim 8 plugins -->
+  <xacro:include filename="$(find still_description)/urdf/gazebo_plugins.xacro"/>
+
+</robot>

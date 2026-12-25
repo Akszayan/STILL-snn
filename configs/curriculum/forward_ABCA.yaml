@@ -1,0 +1,9 @@
+name: forward_ABCA
+description: "Primary task-boundary-free continual-learning curriculum: A -> B -> C -> A"
+stages:
+  - {env: A, episodes: 10, max_steps_per_episode: 600}
+  - {env: B, episodes: 10, max_steps_per_episode: 600}
+  - {env: C, episodes: 10, max_steps_per_episode: 600}
+  - {env: A, episodes: 5,  max_steps_per_episode: 600}
+probe_envs: [A, B, C, U]
+notify_task_boundaries: false

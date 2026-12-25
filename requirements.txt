@@ -1,0 +1,12 @@
+# Pinned ML environment (.venv, Python 3.12; isolated from system ROS 2 Jazzy numpy 1.26.4)
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+snntorch==1.0.0
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.10.0
+matplotlib==3.11.2
+pyyaml==6.0.5
+pyzmq==27.3.0
+pytest==9.2.0
+tqdm==4.70.2

@@ -1,0 +1,92 @@
+{
+  "label": "B1_Nav2",
+  "env": "env_c_complex",
+  "episodes": [
+    {
+      "ep": 0,
+      "goal": [
+        3.5,
+        3.5
+      ],
+      "status": "timeout",
+      "success": false,
+      "final_dist_m": 3.89,
+      "elapsed_sec": 28.0,
+      "path_length_m": 6.141,
+      "collisions": 0,
+      "near_misses": 17,
+      "min_clearance_m": 0.16,
+      "lin_jerk_proxy": 0.137,
+      "ang_jerk_proxy": 0.158,
+      "cm_stop_ticks": 1,
+      "cm_slow_ticks": 4
+    },
+    {
+      "ep": 1,
+      "goal": [
+        3.5,
+        -3.5
+      ],
+      "status": "status_6",
+      "success": false,
+      "final_dist_m": 4.434,
+      "elapsed_sec": 0.02,
+      "path_length_m": 0.0,
+      "collisions": 0,
+      "near_misses": 0,
+      "min_clearance_m": -1.0,
+      "lin_jerk_proxy": 0.0,
+      "ang_jerk_proxy": 0.0,
+      "cm_stop_ticks": 0,
+      "cm_slow_ticks": 0
+    },
+    {
+      "ep": 2,
+      "goal": [
+        -3.5,
+        3.5
+      ],
+      "status": "succeeded",
+      "success": true,
+      "final_dist_m": 0.057,
+      "elapsed_sec": 14.1,
+      "path_length_m": 6.077,
+      "collisions": 0,
+      "near_misses": 0,
+      "min_clearance_m": 0.557,
+      "lin_jerk_proxy": 0.146,
+      "ang_jerk_proxy": 0.377,
+      "cm_stop_ticks": 0,
+      "cm_slow_ticks": 0
+    },
+    {
+      "ep": 3,
+      "goal": [
+        0.0,
+        3.8
+      ],
+      "status": "succeeded",
+      "success": true,
+      "final_dist_m": 0.258,
+      "elapsed_sec": 8.4,
+      "path_length_m": 3.283,
+      "collisions": 0,
+      "near_misses": 0,
+      "min_clearance_m": 1.216,
+      "lin_jerk_proxy": 0.107,
+      "ang_jerk_proxy": 0.255,
+      "cm_stop_ticks": 0,
+      "cm_slow_ticks": 0
+    }
+  ],
+  "summary": {
+    "success_rate": 0.5,
+    "total_collisions": 0,
+    "total_near_misses": 17,
+    "mean_path_length_m": 3.87525,
+    "mean_final_dist_m": 2.15975,
+    "mean_lin_jerk_proxy": 0.0975,
+    "total_cm_stop_ticks": 1,
+    "total_cm_slow_ticks": 4
+  }
+}

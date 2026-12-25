@@ -1,0 +1,683 @@
+{
+  "meta": {
+    "phase": "Phase 6 strict byte-matched ablation",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "target_total_bytes": 391000,
+    "gru_replay_bytes": 261800,
+    "snn_replay_bytes": 169624,
+    "pos_weight": 6.93189384863793,
+    "system_track": "System Track: not reported (software-only, no physical neuromorphic hardware measured)"
+  },
+  "curricula": {
+    "ABCA": {
+      "stages": [
+        "A",
+        "B",
+        "C",
+        "A"
+      ],
+      "models": {
+        "B4_GRU_replay": {
+          "family": "GRU",
+          "params": 32228,
+          "memory_bytes": {
+            "weights_bytes": 128912,
+            "state_bytes": 256,
+            "replay_bytes": 261740,
+            "metadata_bytes": 0,
+            "total_bytes": 390908
+          },
+          "macs_per_step": 31744.0,
+          "active_sops": 0.0,
+          "membrane_leak_ops": 0.0,
+          "sparsity": 0.0,
+          "lat_p50_ms": 0.15215599996736273,
+          "lat_p99_ms": 0.21877628122456363,
+          "neg_brier_aa_mean": -0.05605808033121411,
+          "neg_brier_aa_std": 0.00877012581749956,
+          "brier_af_mean": 0.007472300090919022,
+          "brier_bwt_mean": -0.007472300090919022,
+          "auroc_aa_mean": 0.841386065969548,
+          "auroc_aa_std": 0.020815360302549973,
+          "auroc_bwt_mean": 0.005418440271038605,
+          "return_brier_mean": 0.00041951023795239824,
+          "return_brier_std": 0.0004901046718017443,
+          "unseen_U_brier_mean": 0.1476229389924436,
+          "unseen_U_auroc_mean": 0.8579447526095484,
+          "history_mean_first_env_brier": [
+            0.0005498758003808577,
+            0.01168892571880336,
+            0.0025253530781073593,
+            0.00041951023795239824
+          ],
+          "history_std_first_env_brier": [
+            0.0005828845714529442,
+            0.006964705029418299,
+            0.002062737895601043,
+            0.0004901046718017443
+          ]
+        },
+        "B4g_GRU_gated": {
+          "family": "GRU",
+          "params": 32228,
+          "memory_bytes": {
+            "weights_bytes": 128912,
+            "state_bytes": 256,
+            "replay_bytes": 261740,
+            "metadata_bytes": 32,
+            "total_bytes": 390940
+          },
+          "macs_per_step": 31744.0,
+          "active_sops": 0.0,
+          "membrane_leak_ops": 0.0,
+          "sparsity": 0.0,
+          "lat_p50_ms": 0.15221280045807362,
+          "lat_p99_ms": 0.25062721670838045,
+          "neg_brier_aa_mean": -0.08718194411962826,
+          "neg_brier_aa_std": 0.01581009629805983,
+          "brier_af_mean": 0.018388174154649876,
+          "brier_bwt_mean": -0.018388174154649876,
+          "auroc_aa_mean": 0.860325734780853,
+          "auroc_aa_std": 0.006353022079329547,
+          "auroc_bwt_mean": -0.0048837681027422255,
+          "return_brier_mean": 0.0010626735911364483,
+          "return_brier_std": 0.0007244222119964051,
+          "unseen_U_brier_mean": 0.14879917950400418,
+          "unseen_U_auroc_mean": 0.8432271026035073,
+          "history_mean_first_env_brier": [
+            0.0005959002020652907,
+            0.06853227217049135,
+            0.010818445407895925,
+            0.0010626735911364483
+          ],
+          "history_std_first_env_brier": [
+            8.577912846853418e-05,
+            0.018871357633183487,
+            0.0032326255796913507,
+            0.0007244222119964051
+          ]
+        },
+        "B7_SNN_rep_only": {
+          "family": "SNN",
+          "params": 33632,
+          "memory_bytes": {
+            "weights_bytes": 134528,
+            "state_bytes": 2144,
+            "replay_bytes": 169280,
+            "metadata_bytes": 84672,
+            "total_bytes": 390624
+          },
+          "macs_per_step": 0.0,
+          "active_sops": 89615.52686591653,
+          "membrane_leak_ops": 2144.0,
+          "sparsity": 0.6638879963322262,
+          "lat_p50_ms": 0.9171516001515556,
+          "lat_p99_ms": 1.3072030556504615,
+          "neg_brier_aa_mean": -0.06343088674096199,
+          "neg_brier_aa_std": 0.0023602382727697436,
+          "brier_af_mean": -0.003789528420217707,
+          "brier_bwt_mean": 0.003789528420217707,
+          "auroc_aa_mean": 0.860892494152858,
+          "auroc_aa_std": 0.005455440494234338,
+          "auroc_bwt_mean": -0.004692094459389428,
+          "return_brier_mean": 0.0021230982072862133,
+          "return_brier_std": 0.0003796013768273125,
+          "unseen_U_brier_mean": 0.19913779839115386,
+          "unseen_U_auroc_mean": 0.774203642044403,
+          "history_mean_first_env_brier": [
+            9.576084391914284e-05,
+            0.08427382005609958,
+            0.01946736760739387,
+            0.0021230982072862133
+          ],
+          "history_std_first_env_brier": [
+            2.8638191874853973e-05,
+            0.022138265924471396,
+            0.003469065506322429,
+            0.0003796013768273125
+          ]
+        },
+        "B8a_SNN_gate_only": {
+          "family": "SNN",
+          "params": 33632,
+          "memory_bytes": {
+            "weights_bytes": 134528,
+            "state_bytes": 2144,
+            "replay_bytes": 169280,
+            "metadata_bytes": 84704,
+            "total_bytes": 390656
+          },
+          "macs_per_step": 0.0,
+          "active_sops": 89157.73875216345,
+          "membrane_leak_ops": 2144.0,
+          "sparsity": 0.6656049764756231,
+          "lat_p50_ms": 0.9091589992749505,
+          "lat_p99_ms": 1.0723300240933895,
+          "neg_brier_aa_mean": -0.09881641070550365,
+          "neg_brier_aa_std": 0.0025482300066353544,
+          "brier_af_mean": -0.021278920482183807,
+          "brier_bwt_mean": 0.021278920482183807,
+          "auroc_aa_mean": 0.8630715598168972,
+          "auroc_aa_std": 0.004182319393724401,
+          "auroc_bwt_mean": -0.002856646954261033,
+          "return_brier_mean": 0.016490487577731097,
+          "return_brier_std": 0.0005744282953894447,
+          "unseen_U_brier_mean": 0.19620246753343168,
+          "unseen_U_auroc_mean": 0.7723783940291458,
+          "history_mean_first_env_brier": [
+            0.00038621429981464106,
+            0.15052368192196813,
+            0.04739243299918334,
+            0.016490487577731097
+          ],
+          "history_std_first_env_brier": [
+            7.973105614849224e-05,
+            0.021499294829440393,
+            0.008572441603095424,
+            0.0005744282953894447
+          ]
+        },
+        "B8b_SNN_homeo_only": {
+          "family": "SNN",
+          "params": 33632,
+          "memory_bytes": {
+            "weights_bytes": 134528,
+            "state_bytes": 2144,
+            "replay_bytes": 169280,
+            "metadata_bytes": 84672,
+            "total_bytes": 390624
+          },
+          "macs_per_step": 0.0,
+          "active_sops": 57800.59671992095,
+          "membrane_leak_ops": 2144.0,
+          "sparsity": 0.7832130763925192,
+          "lat_p50_ms": 0.9204764006426558,
+          "lat_p99_ms": 1.0647853438858872,
+          "neg_brier_aa_mean": -0.10128136238192002,
+          "neg_brier_aa_std": 0.0019177021036481672,
+          "brier_af_mean": 0.010558362833231865,
+          "brier_bwt_mean": -0.010558362833231865,
+          "auroc_aa_mean": 0.8415814231678947,
+          "auroc_aa_std": 0.00742487553665336,
+          "auroc_bwt_mean": -0.011904777069174088,
+          "return_brier_mean": 0.013157908170410853,
+          "return_brier_std": 0.0006231342955232311,
+          "unseen_U_brier_mean": 0.2272735929379237,
+          "unseen_U_auroc_mean": 0.6557459694625825,
+          "history_mean_first_env_brier": [
+            0.0009416359813685354,
+            0.1659877685722136,
+            0.039885173121898446,
+            0.013157908170410853
+          ],
+          "history_std_first_env_brier": [
+            0.00020485572884023032,
+            0.008144220243382436,
+            0.009908706062889617,
+            0.0006231342955232311
+          ]
+        },
+        "B8_STILL_loss": {
+          "family": "SNN",
+          "params": 33632,
+          "memory_bytes": {
+            "weights_bytes": 134528,
+            "state_bytes": 2144,
+            "replay_bytes": 169280,
+            "metadata_bytes": 84704,
+            "total_bytes": 390656
+          },
+          "macs_per_step": 0.0,
+          "active_sops": 57054.20241976436,
+          "membrane_leak_ops": 2144.0,
+          "sparsity": 0.7860125029263518,
+          "lat_p50_ms": 0.9007079992443323,
+          "lat_p99_ms": 1.2324823196977364,
+          "neg_brier_aa_mean": -0.15122492397918968,
+          "neg_brier_aa_std": 0.002670440792164673,
+          "brier_af_mean": 0.03938722718881595,
+          "brier_bwt_mean": -0.03938722718881595,
+          "auroc_aa_mean": 0.8524303303941011,
+          "auroc_aa_std": 0.0037951516377847504,
+          "auroc_bwt_mean": -0.012349526930200227,
+          "return_brier_mean": 0.05368598718017128,
+          "return_brier_std": 0.0029767268578643567,
+          "unseen_U_brier_mean": 0.20068244448598677,
+          "unseen_U_auroc_mean": 0.7316325891446651,
+          "history_mean_first_env_brier": [
+            0.005215473099732065,
+            0.17796061026703522,
+            0.07725490927611786,
+            0.05368598718017128
+          ],
+          "history_std_first_env_brier": [
+            0.0008053611833900549,
+            0.0024383022577644923,
+            0.01071635619175808,
+            0.0029767268578643567
+          ]
+        },
+        "B8s_STILL_spk": {
+          "family": "SNN",
+          "params": 33632,
+          "memory_bytes": {
+            "weights_bytes": 134528,
+            "state_bytes": 2144,
+            "replay_bytes": 169280,
+            "metadata_bytes": 84704,
+            "total_bytes": 390656
+          },
+          "macs_per_step": 0.0,
+          "active_sops": 57135.559192042405,
+          "membrane_leak_ops": 2144.0,
+          "sparsity": 0.7857073662084344,
+          "lat_p50_ms": 0.8999917998153251,
+          "lat_p99_ms": 1.0703924642584752,
+          "neg_brier_aa_mean": -0.11756995544129026,
+          "neg_brier_aa_std": 0.0032910679508700506,
+          "brier_af_mean": 0.033948677653846945,
+          "brier_bwt_mean": -0.033948677653846945,
+          "auroc_aa_mean": 0.8541887735013078,
+          "auroc_aa_std": 0.004350243933993595,
+          "auroc_bwt_mean": -0.008083293061177365,
+          "return_brier_mean": 0.034020333420967594,
+          "return_brier_std": 0.005543073051910381,
+          "unseen_U_brier_mean": 0.21129790560475623,
+          "unseen_U_auroc_mean": 0.6762897985820265,
+          "history_mean_first_env_brier": [
+            0.0039623473930153075,
+            0.11922972980132077,
+            0.05765181298828587,
+            0.034020333420967594
+          ],
+          "history_std_first_env_brier": [
+            0.0009428863413244121,
+            0.005175009075565576,
+            0.010049478503871426,
+            0.005543073051910381
+          ]
+        }
+      },
+      "wilcoxon_vs_B4": {
+        "B7_SNN_rep_only_vs_B4_auroc": {
+          "stat": 2.0,
+          "p_value": 0.1875,
+          "mean_diff": 0.019506428183309787
+        },
+        "B7_SNN_rep_only_vs_B4_brier": {
+          "stat": 2.0,
+          "p_value": 0.1875,
+          "mean_diff": 0.007372806409747877
+        },
+        "B8a_SNN_gate_only_vs_B4_auroc": {
+          "stat": 2.0,
+          "p_value": 0.1875,
+          "mean_diff": 0.021685493847349125
+        },
+        "B8a_SNN_gate_only_vs_B4_brier": {
+          "stat": 0.0,
+          "p_value": 0.0625,
+          "mean_diff": 0.04275833037428954
+        },
+        "B8_STILL_loss_vs_B4_auroc": {
+          "stat": 4.0,
+          "p_value": 0.4375,
+          "mean_diff": 0.011044264424553063
+        },
+        "B8_STILL_loss_vs_B4_brier": {
+          "stat": 0.0,
+          "p_value": 0.0625,
+          "mean_diff": 0.09516684364797559
+        },
+        "B8s_STILL_spk_vs_B4_auroc": {
+          "stat": 3.0,
+          "p_value": 0.3125,
+          "mean_diff": 0.012802707531759716
+        },
+        "B8s_STILL_spk_vs_B4_brier": {
+          "stat": 0.0,
+          "p_value": 0.0625,
+          "mean_diff": 0.06151187511007614
+        }
+      }
+    },
+    "CBAC": {
+      "stages": [
+        "C",
+        "B",
+        "A",
+        "C"
+      ],
+      "models": {
+        "B4_GRU_replay": {
+          "family": "GRU",
+          "params": 32228,
+          "memory_bytes": {
+            "weights_bytes": 128912,
+            "state_bytes": 256,
+            "replay_bytes": 261740,
+            "metadata_bytes": 0,
+            "total_bytes": 390908
+          },
+          "macs_per_step": 31744.0,
+          "active_sops": 0.0,
+          "membrane_leak_ops": 0.0,
+          "sparsity": 0.0,
+          "lat_p50_ms": 0.15321440005209297,
+          "lat_p99_ms": 0.24788331650779552,
+          "neg_brier_aa_mean": -0.11094804138905037,
+          "neg_brier_aa_std": 0.022883290112056993,
+          "brier_af_mean": 0.04960017325464702,
+          "brier_bwt_mean": -0.04935074546040366,
+          "auroc_aa_mean": 0.7931244778689235,
+          "auroc_aa_std": 0.006925226892140857,
+          "auroc_bwt_mean": -0.09094462682727746,
+          "return_brier_mean": 0.1508922602512645,
+          "return_brier_std": 0.034486501709563314,
+          "unseen_U_brier_mean": 0.18585800012264464,
+          "unseen_U_auroc_mean": 0.7364819193709213,
+          "history_mean_first_env_brier": [
+            0.09168657863166729,
+            0.10981508781241041,
+            0.17890015972530843,
+            0.1508922602512645
+          ],
+          "history_std_first_env_brier": [
+            0.007381181048062102,
+            0.016565041097754175,
+            0.03944263175148363,
+            0.034486501709563314
+          ]
+        },
+        "B4g_GRU_gated": {
+          "family": "GRU",
+          "params": 32228,
+          "memory_bytes": {
+            "weights_bytes": 128912,
+            "state_bytes": 256,
+            "replay_bytes": 261740,
+            "metadata_bytes": 32,
+            "total_bytes": 390940
+          },
+          "macs_per_step": 31744.0,
+          "active_sops": 0.0,
+          "membrane_leak_ops": 0.0,
+          "sparsity": 0.0,
+          "lat_p50_ms": 0.15361639962065965,
+          "lat_p99_ms": 0.252521060669096,
+          "neg_brier_aa_mean": -0.34460408698084116,
+          "neg_brier_aa_std": 0.024910628391550713,
+          "brier_af_mean": 0.13618489394528882,
+          "brier_bwt_mean": -0.13618489394528882,
+          "auroc_aa_mean": 0.7374837518733954,
+          "auroc_aa_std": 0.012942317497390887,
+          "auroc_bwt_mean": -0.11361065678554452,
+          "return_brier_mean": 0.31489641317109773,
+          "return_brier_std": 0.03863247517329418,
+          "unseen_U_brier_mean": 0.4620890034125506,
+          "unseen_U_auroc_mean": 0.48418205767565653,
+          "history_mean_first_env_brier": [
+            0.09795470901005959,
+            0.40286243147876044,
+            0.42872724032169723,
+            0.31489641317109773
+          ],
+          "history_std_first_env_brier": [
+            0.009751356245225242,
+            0.07301595048284737,
+            0.03324858421185017,
+            0.03863247517329418
+          ]
+        },
+        "B7_SNN_rep_only": {
+          "family": "SNN",
+          "params": 33632,
+          "memory_bytes": {
+            "weights_bytes": 134528,
+            "state_bytes": 2144,
+            "replay_bytes": 169280,
+            "metadata_bytes": 84672,
+            "total_bytes": 390624
+          },
+          "macs_per_step": 0.0,
+          "active_sops": 85258.98605833307,
+          "membrane_leak_ops": 2144.0,
+          "sparsity": 0.6802276387034436,
+          "lat_p50_ms": 0.9291758004110307,
+          "lat_p99_ms": 1.240913996065501,
+          "neg_brier_aa_mean": -0.14407246945717544,
+          "neg_brier_aa_std": 0.0031747840371210852,
+          "brier_af_mean": 0.09446282159154724,
+          "brier_bwt_mean": -0.09446282159154724,
+          "auroc_aa_mean": 0.7695091967800043,
+          "auroc_aa_std": 0.00730922783499481,
+          "auroc_bwt_mean": -0.08410268464744323,
+          "return_brier_mean": 0.10654287277042793,
+          "return_brier_std": 0.002915071562591105,
+          "unseen_U_brier_mean": 0.23010281096194038,
+          "unseen_U_auroc_mean": 0.5715934215274858,
+          "history_mean_first_env_brier": [
+            0.09845436221604613,
+            0.22862462341462653,
+            0.24127755489359748,
+            0.10654287277042793
+          ],
+          "history_std_first_env_brier": [
+            0.0049528709831395575,
+            0.007655705276037682,
+            0.003828744310171894,
+            0.002915071562591105
+          ]
+        },
+        "B8a_SNN_gate_only": {
+          "family": "SNN",
+          "params": 33632,
+          "memory_bytes": {
+            "weights_bytes": 134528,
+            "state_bytes": 2144,
+            "replay_bytes": 169280,
+            "metadata_bytes": 84704,
+            "total_bytes": 390656
+          },
+          "macs_per_step": 0.0,
+          "active_sops": 84767.11018293686,
+          "membrane_leak_ops": 2144.0,
+          "sparsity": 0.6820724684089321,
+          "lat_p50_ms": 0.931284800026333,
+          "lat_p99_ms": 1.2224540995957789,
+          "neg_brier_aa_mean": -0.17503658823835294,
+          "neg_brier_aa_std": 0.004185917903494673,
+          "brier_af_mean": 0.083345574006045,
+          "brier_bwt_mean": -0.083345574006045,
+          "auroc_aa_mean": 0.7593056777759231,
+          "auroc_aa_std": 0.006418827535568508,
+          "auroc_bwt_mean": -0.09280117222967131,
+          "return_brier_mean": 0.15967897400363756,
+          "return_brier_std": 0.0035014026677849023,
+          "unseen_U_brier_mean": 0.2070934105884273,
+          "unseen_U_auroc_mean": 0.668560560503739,
+          "history_mean_first_env_brier": [
+            0.10927790825600252,
+            0.29661261922155174,
+            0.26973402140072583,
+            0.15967897400363756
+          ],
+          "history_std_first_env_brier": [
+            0.006616273695355858,
+            0.008052196964675365,
+            0.007326715626035914,
+            0.0035014026677849023
+          ]
+        },
+        "B8b_SNN_homeo_only": {
+          "family": "SNN",
+          "params": 33632,
+          "memory_bytes": {
+            "weights_bytes": 134528,
+            "state_bytes": 2144,
+            "replay_bytes": 169280,
+            "metadata_bytes": 84672,
+            "total_bytes": 390624
+          },
+          "macs_per_step": 0.0,
+          "active_sops": 53522.111104932774,
+          "membrane_leak_ops": 2144.0,
+          "sparsity": 0.7992599649508942,
+          "lat_p50_ms": 0.9258498001145199,
+          "lat_p99_ms": 1.232174955453956,
+          "neg_brier_aa_mean": -0.16393529149219363,
+          "neg_brier_aa_std": 0.0055296514852655266,
+          "brier_af_mean": 0.09015455233118345,
+          "brier_bwt_mean": -0.09015455233118345,
+          "auroc_aa_mean": 0.7478036194233495,
+          "auroc_aa_std": 0.009203261914141598,
+          "auroc_bwt_mean": -0.1048562962387114,
+          "return_brier_mean": 0.14460110844355772,
+          "return_brier_std": 0.003609432495754663,
+          "unseen_U_brier_mean": 0.20844856687374622,
+          "unseen_U_auroc_mean": 0.6270991503236669,
+          "history_mean_first_env_brier": [
+            0.1268350936625479,
+            0.24478597791021728,
+            0.257488554859146,
+            0.14460110844355772
+          ],
+          "history_std_first_env_brier": [
+            0.002986454348498071,
+            0.005447493336990243,
+            0.010088651113184036,
+            0.003609432495754663
+          ]
+        },
+        "B8_STILL_loss": {
+          "family": "SNN",
+          "params": 33632,
+          "memory_bytes": {
+            "weights_bytes": 134528,
+            "state_bytes": 2144,
+            "replay_bytes": 169280,
+            "metadata_bytes": 84704,
+            "total_bytes": 390656
+          },
+          "macs_per_step": 0.0,
+          "active_sops": 52848.61867937645,
+          "membrane_leak_ops": 2144.0,
+          "sparsity": 0.8017859657068515,
+          "lat_p50_ms": 0.9280951991968323,
+          "lat_p99_ms": 1.199172536362311,
+          "neg_brier_aa_mean": -0.1992449990232003,
+          "neg_brier_aa_std": 0.0045678934329294405,
+          "brier_af_mean": 0.06755766015432241,
+          "brier_bwt_mean": -0.06755766015432241,
+          "auroc_aa_mean": 0.7744984717995588,
+          "auroc_aa_std": 0.00411305014803061,
+          "auroc_bwt_mean": -0.03848011225378832,
+          "return_brier_mean": 0.21377605682670567,
+          "return_brier_std": 0.0037343536614988745,
+          "unseen_U_brier_mean": 0.20227243200439218,
+          "unseen_U_auroc_mean": 0.7495294623381247,
+          "history_mean_first_env_brier": [
+            0.1626436936366359,
+            0.2508238756973254,
+            0.2688497220727214,
+            0.21377605682670567
+          ],
+          "history_std_first_env_brier": [
+            0.002428712485886215,
+            0.007740766856025649,
+            0.009011864376979104,
+            0.0037343536614988745
+          ]
+        },
+        "B8s_STILL_spk": {
+          "family": "SNN",
+          "params": 33632,
+          "memory_bytes": {
+            "weights_bytes": 134528,
+            "state_bytes": 2144,
+            "replay_bytes": 169280,
+            "metadata_bytes": 84704,
+            "total_bytes": 390656
+          },
+          "macs_per_step": 0.0,
+          "active_sops": 52858.12960261946,
+          "membrane_leak_ops": 2144.0,
+          "sparsity": 0.8017502940372229,
+          "lat_p50_ms": 0.9102772004553117,
+          "lat_p99_ms": 1.1912260286917442,
+          "neg_brier_aa_mean": -0.19263985701317443,
+          "neg_brier_aa_std": 0.004041041173158916,
+          "brier_af_mean": 0.06973808037335451,
+          "brier_bwt_mean": -0.06973808037335451,
+          "auroc_aa_mean": 0.7694830506215475,
+          "auroc_aa_std": 0.009669958773846545,
+          "auroc_bwt_mean": -0.01600269213481779,
+          "return_brier_mean": 0.1954599699921587,
+          "return_brier_std": 0.004540919594205628,
+          "unseen_U_brier_mean": 0.19866672969555976,
+          "unseen_U_auroc_mean": 0.7447702814916255,
+          "history_mean_first_env_brier": [
+            0.15913292573582144,
+            0.2153256003020676,
+            0.2505505795920831,
+            0.1954599699921587
+          ],
+          "history_std_first_env_brier": [
+            0.004085878101645367,
+            0.0048722042667230896,
+            0.009567942664962678,
+            0.004540919594205628
+          ]
+        }
+      },
+      "wilcoxon_vs_B4": {
+        "B7_SNN_rep_only_vs_B4_auroc": {
+          "stat": 0.0,
+          "p_value": 0.0625,
+          "mean_diff": -0.023615281088919304
+        },
+        "B7_SNN_rep_only_vs_B4_brier": {
+          "stat": 1.0,
+          "p_value": 0.125,
+          "mean_diff": 0.03312442806812505
+        },
+        "B8a_SNN_gate_only_vs_B4_auroc": {
+          "stat": 0.0,
+          "p_value": 0.0625,
+          "mean_diff": -0.03381880009300051
+        },
+        "B8a_SNN_gate_only_vs_B4_brier": {
+          "stat": 0.0,
+          "p_value": 0.0625,
+          "mean_diff": 0.06408854684930254
+        },
+        "B8_STILL_loss_vs_B4_auroc": {
+          "stat": 0.0,
+          "p_value": 0.0625,
+          "mean_diff": -0.018626006069364688
+        },
+        "B8_STILL_loss_vs_B4_brier": {
+          "stat": 0.0,
+          "p_value": 0.0625,
+          "mean_diff": 0.08829695763414994
+        },
+        "B8s_STILL_spk_vs_B4_auroc": {
+          "stat": 0.0,
+          "p_value": 0.0625,
+          "mean_diff": -0.02364142724737599
+        },
+        "B8s_STILL_spk_vs_B4_brier": {
+          "stat": 0.0,
+          "p_value": 0.0625,
+          "mean_diff": 0.08169181562412406
+        }
+      }
+    }
+  }
+}

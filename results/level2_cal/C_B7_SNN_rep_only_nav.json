@@ -1,0 +1,92 @@
+{
+  "label": "B7_SNN_rep_only",
+  "env": "env_c_complex",
+  "episodes": [
+    {
+      "ep": 0,
+      "goal": [
+        3.5,
+        3.5
+      ],
+      "status": "timeout",
+      "success": false,
+      "final_dist_m": 3.735,
+      "elapsed_sec": 28.0,
+      "path_length_m": 6.314,
+      "collisions": 0,
+      "near_misses": 14,
+      "min_clearance_m": 0.16,
+      "lin_jerk_proxy": 0.134,
+      "ang_jerk_proxy": 0.223,
+      "cm_stop_ticks": 1,
+      "cm_slow_ticks": 4
+    },
+    {
+      "ep": 1,
+      "goal": [
+        3.5,
+        -3.5
+      ],
+      "status": "status_6",
+      "success": false,
+      "final_dist_m": 4.493,
+      "elapsed_sec": 0.02,
+      "path_length_m": 0.0,
+      "collisions": 0,
+      "near_misses": 0,
+      "min_clearance_m": -1.0,
+      "lin_jerk_proxy": 0.0,
+      "ang_jerk_proxy": 0.0,
+      "cm_stop_ticks": 0,
+      "cm_slow_ticks": 0
+    },
+    {
+      "ep": 2,
+      "goal": [
+        -3.5,
+        3.5
+      ],
+      "status": "succeeded",
+      "success": true,
+      "final_dist_m": 0.059,
+      "elapsed_sec": 15.75,
+      "path_length_m": 6.094,
+      "collisions": 0,
+      "near_misses": 0,
+      "min_clearance_m": 0.41,
+      "lin_jerk_proxy": 0.178,
+      "ang_jerk_proxy": 0.367,
+      "cm_stop_ticks": 0,
+      "cm_slow_ticks": 1
+    },
+    {
+      "ep": 3,
+      "goal": [
+        0.0,
+        3.8
+      ],
+      "status": "succeeded",
+      "success": true,
+      "final_dist_m": 0.265,
+      "elapsed_sec": 8.45,
+      "path_length_m": 3.264,
+      "collisions": 0,
+      "near_misses": 0,
+      "min_clearance_m": 0.586,
+      "lin_jerk_proxy": 0.103,
+      "ang_jerk_proxy": 0.225,
+      "cm_stop_ticks": 0,
+      "cm_slow_ticks": 0
+    }
+  ],
+  "summary": {
+    "success_rate": 0.5,
+    "total_collisions": 0,
+    "total_near_misses": 14,
+    "mean_path_length_m": 3.918,
+    "mean_final_dist_m": 2.138,
+    "mean_lin_jerk_proxy": 0.10375,
+    "total_cm_stop_ticks": 1,
+    "total_cm_slow_ticks": 5
+  }
+}

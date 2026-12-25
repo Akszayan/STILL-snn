@@ -1,0 +1,60 @@
+name: env_c_complex
+world_name: still_env_c
+description: "High-complexity dense dynamic arena with varied speeds, LiDAR noise, and sector occlusions"
+arena_size: [10.0, 10.0]
+seed: 303
+spawn_pose: [-3.5, -3.5, 0.01, 0.7854]
+goals:
+  - [3.5, 3.5]
+  - [3.5, -3.5]
+  - [-3.5, 3.5]
+  - [0.0, 3.8]
+  - [3.8, 0.0]
+static_obstacles:
+  - {name: wall_c1, shape: box, pos: [-2.0, 0.5, 0.4], size: [2.0, 0.25, 0.8], yaw: 0.0}
+  - {name: wall_c2, shape: box, pos: [2.0, -0.8, 0.4], size: [2.2, 0.25, 0.8], yaw: 1.5708}
+  - {name: pillar_c1, shape: cylinder, pos: [0.0, 0.0, 0.4], radius: 0.30, length: 0.8}
+  - {name: pillar_c2, shape: cylinder, pos: [-2.4, -2.2, 0.4], radius: 0.26, length: 0.8}
+  - {name: pillar_c3, shape: cylinder, pos: [2.5, 2.2, 0.4], radius: 0.26, length: 0.8}
+dynamic_obstacles:
+  - name: mover_c1
+    radius: 0.22
+    length: 0.9
+    speed: 0.65
+    pattern: ping_pong
+    waypoints: [[-3.2, -1.0], [3.2, -1.0]]
+  - name: mover_c2
+    radius: 0.22
+    length: 0.9
+    speed: 0.55
+    pattern: ping_pong
+    waypoints: [[-1.2, -3.4], [-1.2, 3.4]]
+  - name: mover_c3
+    radius: 0.24
+    length: 0.9
+    speed: 0.70
+    pattern: loop
+    waypoints: [[0.8, 3.2], [3.4, 3.2], [3.4, 0.4], [0.8, 0.4]]
+  - name: mover_c4
+    radius: 0.20
+    length: 0.9
+    speed: 0.50
+    pattern: loop
+    waypoints: [[-3.4, 3.4], [-0.4, 3.4], [-0.4, 1.5], [-3.4, 1.5]]
+  - name: mover_c5
+    radius: 0.22
+    length: 0.9
+    speed: 0.60
+    pattern: ping_pong
+    waypoints: [[0.6, -3.2], [3.3, -2.4]]
+  - name: mover_c6
+    radius: 0.20
+    length: 0.9
+    speed: 0.48
+    pattern: stop_and_go
+    pause_steps: 40
+    waypoints: [[-3.0, -3.0], [1.0, 2.8]]
+lidar_noise:
+  gaussian_stddev: 0.04
+  sector_dropout_prob: 0.08
+  max_dropout_width: 4

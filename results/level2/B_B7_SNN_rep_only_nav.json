@@ -1,0 +1,92 @@
+{
+  "label": "B7_SNN_rep_only",
+  "env": "env_b_dynamic",
+  "episodes": [
+    {
+      "ep": 0,
+      "goal": [
+        3.5,
+        3.5
+      ],
+      "status": "timeout",
+      "success": false,
+      "final_dist_m": 5.27,
+      "elapsed_sec": 18.0,
+      "path_length_m": 4.637,
+      "collisions": 0,
+      "near_misses": 59,
+      "min_clearance_m": 0.16,
+      "lin_jerk_proxy": 0.096,
+      "ang_jerk_proxy": 0.05,
+      "cm_stop_ticks": 2,
+      "cm_slow_ticks": 3
+    },
+    {
+      "ep": 1,
+      "goal": [
+        3.5,
+        -3.5
+      ],
+      "status": "timeout",
+      "success": false,
+      "final_dist_m": 4.193,
+      "elapsed_sec": 18.0,
+      "path_length_m": 0.868,
+      "collisions": 0,
+      "near_misses": 50,
+      "min_clearance_m": 0.16,
+      "lin_jerk_proxy": 0.136,
+      "ang_jerk_proxy": 0.179,
+      "cm_stop_ticks": 5,
+      "cm_slow_ticks": 2
+    },
+    {
+      "ep": 2,
+      "goal": [
+        -3.5,
+        3.5
+      ],
+      "status": "timeout",
+      "success": false,
+      "final_dist_m": 4.188,
+      "elapsed_sec": 18.0,
+      "path_length_m": 2.784,
+      "collisions": 0,
+      "near_misses": 42,
+      "min_clearance_m": 0.16,
+      "lin_jerk_proxy": 0.118,
+      "ang_jerk_proxy": 0.159,
+      "cm_stop_ticks": 2,
+      "cm_slow_ticks": 2
+    },
+    {
+      "ep": 3,
+      "goal": [
+        0.0,
+        3.8
+      ],
+      "status": "timeout",
+      "success": false,
+      "final_dist_m": 2.637,
+      "elapsed_sec": 18.0,
+      "path_length_m": 0.001,
+      "collisions": 0,
+      "near_misses": 176,
+      "min_clearance_m": 0.16,
+      "lin_jerk_proxy": 0.001,
+      "ang_jerk_proxy": 0.0,
+      "cm_stop_ticks": 0,
+      "cm_slow_ticks": 0
+    }
+  ],
+  "summary": {
+    "success_rate": 0.0,
+    "total_collisions": 0,
+    "total_near_misses": 327,
+    "mean_path_length_m": 2.0725,
+    "mean_final_dist_m": 4.072,
+    "mean_lin_jerk_proxy": 0.08775,
+    "total_cm_stop_ticks": 9,
+    "total_cm_slow_ticks": 7
+  }
+}

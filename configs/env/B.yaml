@@ -1,0 +1,39 @@
+name: env_b_dynamic
+world_name: still_env_b
+description: "Moderate dynamic indoor arena with scripted moving cylindrical obstacles"
+arena_size: [10.0, 10.0]
+seed: 202
+spawn_pose: [-3.5, -3.5, 0.01, 0.7854]
+goals:
+  - [3.5, 3.5]
+  - [3.5, -3.5]
+  - [-3.5, 3.5]
+  - [0.0, 3.8]
+  - [3.8, 0.0]
+static_obstacles:
+  - {name: wall_b1, shape: box, pos: [-1.5, 1.0, 0.4], size: [2.4, 0.25, 0.8], yaw: 0.0}
+  - {name: wall_b2, shape: box, pos: [1.8, -1.2, 0.4], size: [2.6, 0.25, 0.8], yaw: 1.5708}
+  - {name: pillar_b1, shape: cylinder, pos: [1.6, 2.2, 0.4], radius: 0.30, length: 0.8}
+dynamic_obstacles:
+  - name: mover_b1
+    radius: 0.24
+    length: 0.9
+    speed: 0.45
+    pattern: ping_pong
+    waypoints: [[-2.5, -0.5], [2.5, -0.5]]
+  - name: mover_b2
+    radius: 0.24
+    length: 0.9
+    speed: 0.38
+    pattern: ping_pong
+    waypoints: [[0.0, -3.2], [0.0, 3.0]]
+  - name: mover_b3
+    radius: 0.22
+    length: 0.9
+    speed: 0.42
+    pattern: loop
+    waypoints: [[-3.0, 2.6], [3.0, 2.6], [3.0, 0.6], [-3.0, 0.6]]
+lidar_noise:
+  gaussian_stddev: 0.005
+  sector_dropout_prob: 0.0
+  max_dropout_width: 0

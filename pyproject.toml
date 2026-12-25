@@ -1,0 +1,33 @@
+[project]
+name = "still-snn"
+version = "0.1.0"
+description = "STILL: Spike-Timed Incremental Local Learning — Comparative study of SNN and GRU continual learning for adaptive mobile robot navigation"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
+    "pyyaml>=6.0",
+    "pyzmq>=26.0",
+    "tqdm>=4.66",
+    "snntorch>=0.9.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["still_ml*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-p no:launch_testing -p no:launch_testing_ros -p no:ament_lint -p no:ament_copyright -p no:ament_flake8 -p no:ament_pep257"
