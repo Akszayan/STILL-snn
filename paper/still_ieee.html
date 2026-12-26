@@ -324,7 +324,7 @@
 <div class="two-col">
 
   <p class="abstract noindent">
-    <strong class="lead">Abstract—</strong>Autonomous mobile robots operate in non-stationary environments where obstacle density, motion dynamics, and sensor noise shift continually without explicit task-boundary announcements. Spiking neural networks (SNNs) equipped with biologically inspired local plasticity are frequently promoted as natural continual learners, yet prior robotics studies rarely pit them against strong, byte-matched conventional baselines under identical sensor contracts and closed-loop physics. This paper presents <strong>STILL</strong> (<em>Spike-Timed Incremental Local Learning</em>), a controlled comparative study evaluating a multi-timescale parametric leaky integrate-and-fire (PLIF) SNN trained online via zero-backpropagation Online Training Through Time (OTTT) neuron-local traces (1,376&nbsp;B), per-neuron metaplasticity, and soft astrocyte novelty gating against capacity- and memory-matched MLP, GRU, and causal TCN baselines (experience replay, DER++, A-GEM, and offline joint upper bounds). Across <em>n</em>=45 matched runs per point (15 seeds &times; 3 task-free curricula: <em>A</em>&rarr;<em>B</em>&rarr;<em>C</em>&rarr;<em>A</em>, <em>C</em>&rarr;<em>B</em>&rarr;<em>A</em>&rarr;<em>C</em>, and <em>A</em>&rarr;<em>B</em>&rarr;<em>C</em>&rarr;<em>B</em>&rarr;<em>C</em>&rarr;<em>A</em>) with 10,000 stratified bootstrap interquartile-mean (IQM) intervals and Holm-Bonferroni correction, we uncover a sharp <em>memory phase boundary</em>. Under memory-free continual learning (0&nbsp;B replay), STILL decisively outperforms every gradient-based ANN (+0.059 to +0.081 AUROC, <em>p</em><sub>holm</sub>&nbsp;&le;&nbsp;1.14&times;10<sup>&minus;12</sup> on raw 40-dim streams; <em>p</em><sub>holm</sub>&nbsp;=&nbsp;1.95&times;10<sup>&minus;10</sup> on 76-dim streams), cuts first-environment forgetting in half (&minus;0.076 vs. &minus;0.155), and nearly halves calibration error (Brier 0.093 vs. 0.165), with soft <em>k</em>WTA lateral inhibition (0.35) adding a further +0.017 gain. Between 4 and 32&nbsp;KiB replay (0.2%–1.5% of stream length), zero-backprop STILL matches full-backprop MLP with experience replay (<em>p</em><sub>holm</sub>&nbsp;=&nbsp;1.00) at lower Brier error while beating GRU by +0.032 to +0.047 (<em>p</em><sub>holm</sub>&nbsp;&le;&nbsp;4.56&times;10<sup>&minus;7</sup>). Only once replay reaches 64–256&nbsp;KiB (3%–12% of the entire stream) does MLP+ER pull ahead (0.871–0.886 vs. 0.859–0.865). In 288 closed-loop Gazebo Sim&nbsp;8 / ROS&nbsp;2 Jazzy episodes using Nav2 MPPI and verified live bumper contacts, all learned controllers raise dynamic-environment success from 83.3% (classical Nav2) to 100.0%, and without replay only STILL retains 100.0% upon returning to the nominal arena (vs. GRU's 91.7%). All software executes without dedicated neuromorphic hardware; System Track energy is reported as not measured.
+    <strong class="lead">Abstract—</strong>Autonomous mobile robots operate in non-stationary environments where obstacle density, motion dynamics, and sensor noise shift continually without explicit task-boundary announcements. Spiking neural networks (SNNs) with local plasticity are frequently promoted as natural continual learners, yet prior robotics studies rarely pit them against strong baselines under identical sensor contracts, complete persistent-memory accounting (including optimizer states), and closed-loop physics. This paper presents <strong>STILL</strong> (<em>Spike-Timed Incremental Local Learning</em>), a controlled comparative study evaluating a multi-timescale parametric leaky integrate-and-fire (PLIF) SNN updated online via zero-backpropagation OTTT-inspired neuron-local rate traces (1,376&nbsp;B), per-neuron RMS scaling (1,216&nbsp;B), per-neuron metaplasticity (1,216&nbsp;B), and soft astrocyte novelty gating (32&nbsp;B)—only <strong>3,840&nbsp;B total plasticity state</strong>—against capacity-matched MLP, GRU, and causal TCN baselines (Adam and zero-state SGD, experience replay, DER++, A-GEM, and offline joint upper bounds). Across <em>n</em>=45 matched runs per point (15 seeds &times; 3 task-free curricula) with 10,000 stratified bootstrap IQM intervals and Holm-Bonferroni correction, we uncover a sharper <em>memory–optimizer phase boundary</em> than previously reported. Counting Adam's FP32 moment buffers (2&times;<em>W</em>: +262.8&nbsp;KiB MLP, +251.8&nbsp;KiB GRU), STILL uses <strong>2.7–2.8&times; less total persistent RAM</strong> than Adam ANNs even at 0&nbsp;B replay (138.6 vs. 377.9–394.1&nbsp;KiB). At 0&nbsp;B replay, STILL defeats Adam ANNs (+0.059 to +0.081 AUROC, <em>p</em><sub>holm</sub>&nbsp;&le;&nbsp;1.14&times;10<sup>&minus;12</sup>) and halves forgetting (&minus;0.076 vs. &minus;0.155), yet fair zero-state <strong>SGD controls reveal an optimizer confound</strong>: MLP (SGD, 0.794) and GRU (SGD, 0.766) outperform both STILL (0.713–0.724) and Adam (0.667–0.687) without replay. Once even 8–64&nbsp;KiB replay is present, however, SGD flatlines (0.805–0.812) while STILL surges to 0.815–0.860—beating MLP (SGD) by +0.032 to +0.037 (<em>p</em><sub>holm</sub>&nbsp;&le;&nbsp;3.11&times;10<sup>&minus;6</sup>) and matching MLP (Adam) across 8–32&nbsp;KiB (<em>p</em><sub>holm</sub>&nbsp;=&nbsp;1.00) with <strong>~258&nbsp;KiB less persistent RAM</strong>. Leave-one-out ablations attribute this leap to <em>local per-neuron RMS</em> (double-edged: hurts 0&nbsp;B by &minus;0.046, drives 16&nbsp;KiB by +0.042, <em>p</em><sub>holm</sub>&nbsp;&le;&nbsp;4.52&times;10<sup>&minus;8</sup>) and <em>AGMP gating</em> (+0.024 at 0&nbsp;B, <em>p</em><sub>holm</sub>&nbsp;=&nbsp;7.76&times;10<sup>&minus;9</sup>), while &lambda;=0.45 trace smoothing and per-neuron metaplasticity are statistically neutral on Markovian LiDAR. On a new synthetic non-Markovian occluded-intersection benchmark (<em>n</em>=30), STILL beats GRU and TCN across all budgets (<em>p</em><sub>holm</sub>&nbsp;&le;&nbsp;4.53&times;10<sup>&minus;3</sup>) and matches MLP (Adam) at 64&nbsp;KiB. Across 288 closed-loop Gazebo Sim&nbsp;8 / ROS&nbsp;2 Jazzy episodes, all learned controllers raise dynamic-arena success from 83.3% (Nav2) to 100.0%, and only STILL retains 100.0% without replay (vs. GRU's 91.7%). Separated latency profiling confirms real-time viability on CPU (0.44&nbsp;ms infer / 2.31&nbsp;ms update) and GPU; System Track energy is reported as not measured.
   </p>
 
   <p class="index-terms noindent">
@@ -352,7 +352,7 @@
   </ul>
 
   <div class="disclosure">
-    <strong>Methodological Disclosure (NeuroBench [5]):</strong> Because experiments run purely on conventional CPU/GPU hardware without physical neuromorphic chips, <em>System Track: not reported</em>. Analytical 45&nbsp;nm CMOS energy figures in Table&nbsp;V belong strictly to the <em>Algorithm Track</em> and do not imply software energy savings. Offline Stage-0 initialization uses surrogate-gradient BPTT; all online adaptation inside STILL runs strictly with <code>@torch.no_grad()</code> zero-backpropagation local updates.
+    <strong>Methodological Disclosure (NeuroBench [5]):</strong> Because experiments run purely on conventional CPU/GPU hardware without physical neuromorphic chips, <em>System Track: not reported</em>. Analytical 45&nbsp;nm CMOS energy figures in Table&nbsp;VI belong strictly to the <em>Algorithm Track</em> and do not imply software energy savings. Offline Stage-0 initialization uses surrogate-gradient BPTT; all online adaptation inside STILL runs strictly with <code>@torch.no_grad()</code> zero-backpropagation local updates.
   </div>
 
   <!-- ==================== SECTION II ==================== -->
@@ -364,8 +364,35 @@
     <strong>Neuromorphic Continual Learning.</strong> Recent continual-learning SNN studies combine local eligibility traces with activity-dependent synaptic hardening (metaplasticity) and neuromodulatory gating inspired by astrocytes to regulate stability–plasticity trade-offs without explicit task identifiers [12]–[14]. While promising on classification and neuromorphic benchmark streams, systematic head-to-head comparisons against modern task-free ANN continual-learning baselines inside closed-loop physics simulators remain rare.
   </p>
   <p>
-    <strong>Conventional Continual Learning &amp; Evaluation Rigor.</strong> Experience Replay (ER), Dark Experience Replay++ (DER++) [7], and Averaged Gradient Episodic Memory (A-GEM) [8] represent core rehearsal and constraint baselines in gradient-based continual learning. Following Agarwal <em>et al.</em> [6], we replace brittle raw means with stratified bootstrap interquartile means (IQM) and Holm-Bonferroni family-wise error correction. Following NeuroBench [5], we separate static/workload complexity metrics from unmeasured hardware energy.
+    <strong>Conventional Continual Learning &amp; Evaluation Rigor.</strong> Experience Replay (ER), Dark Experience Replay++ (DER++) [7], and Averaged Gradient Episodic Memory (A-GEM) [8] represent core rehearsal and constraint baselines in gradient-based continual learning. Following Agarwal <em>et al.</em> [6], we replace brittle raw means with stratified bootstrap interquartile means (IQM) and Holm-Bonferroni family-wise error correction. Following NeuroBench [5], we separate static/workload complexity metrics from unmeasured hardware energy. Table&nbsp;I positions STILL against prior spiking and conventional continual-learning methods.
   </p>
+
+  <div class="table-wrap span-block">
+    <div class="table-caption"><strong>Table I</strong>Positioning of STILL Against Representative Spiking &amp; Conventional Continual-Learning Methods</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th class="ctr">Task-Free</th>
+          <th class="ctr">Zero Online BP</th>
+          <th class="ctr">Plasticity State</th>
+          <th class="ctr">Novelty Gate</th>
+          <th class="ctr">Full Opt. Byte Audit</th>
+          <th class="ctr">Closed-Loop Robotics</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>OTTT [2]</td><td class="ctr">&mdash;</td><td class="ctr">&check;</td><td class="ctr"><em>O</em>(<em>N</em>) trace</td><td class="ctr">&mdash;</td><td class="ctr">&mdash;</td><td class="ctr">&mdash;</td></tr>
+        <tr><td>DH-LIF [3]</td><td class="ctr">&mdash;</td><td class="ctr">&mdash;</td><td class="ctr">BPTT</td><td class="ctr">&mdash;</td><td class="ctr">&mdash;</td><td class="ctr">&mdash;</td></tr>
+        <tr><td>TACOS [13]</td><td class="ctr">&check;</td><td class="ctr">&check;</td><td class="ctr">Synapse-local</td><td class="ctr">&mdash;</td><td class="ctr">&mdash;</td><td class="ctr">&mdash;</td></tr>
+        <tr><td>CLP-SNN [12]</td><td class="ctr">&check;</td><td class="ctr">&check;</td><td class="ctr">Prototype + &nu;<sub><em>i</em></sub></td><td class="ctr">&check; (neurogen.)</td><td class="ctr">Loihi 2 HW</td><td class="ctr">&mdash;</td></tr>
+        <tr><td>AGMP [14]</td><td class="ctr">&check;</td><td class="ctr">&mdash;</td><td class="ctr">Slow astrocyte</td><td class="ctr">&check;</td><td class="ctr">&mdash;</td><td class="ctr">&mdash;</td></tr>
+        <tr><td>DER++ / A-GEM [7], [8]</td><td class="ctr">Partial</td><td class="ctr">&mdash;</td><td class="ctr">Adam 2&times;<em>W</em> + buf</td><td class="ctr">&mdash;</td><td class="ctr">Replay only</td><td class="ctr">&mdash;</td></tr>
+        <tr class="hl last"><td><strong>STILL (Ours)</strong></td><td class="ctr"><strong>&check;</strong></td><td class="ctr"><strong>&check;</strong></td><td class="ctr"><strong>3.75 KiB (<em>O</em>(<em>N</em>))</strong></td><td class="ctr"><strong>&check; (AGMP)</strong></td><td class="ctr"><strong>&check; (incl. Adam)</strong></td><td class="ctr"><strong>&check; (ROS 2 / Gz)</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="tbl-note"><strong>What is novel:</strong> STILL does not claim any single mechanism as newly invented; rather, it contributes (i) a unified, byte-audited 3.75&nbsp;KiB zero-backprop local-plasticity recipe integrated with Nav2 MPPI, (ii) discovery of the Adam/SGD/local-RMS persistent-memory phase boundary, and (iii) causal leave-one-out attribution plus closed-loop physics verification.</div>
+  </div>
 
   <!-- ==================== FULL-WIDTH FIG 1 ==================== -->
   <div class="span-block">
@@ -397,30 +424,41 @@
     <div class="eq">u<sub>i</sub><sup>(t)</sup> = &beta;<sub>i</sub> u<sub>i</sub><sup>(t&minus;1)</sup> + &Sigma;<sub>j</sub> W<sub>ij</sub> s<sub>j</sub><sup>(t)</sup> + b<sub>i</sub> &minus; &theta;<sub>i</sub> s<sub>i</sub><sup>(t&minus;1)</sup></div>
     <div class="eq-num">(1)</div>
   </div>
-  <p class="noindent">
-    where <em>s<sub>i</sub></em><sup>(<em>t</em>)</sup> = <em>H</em>(<em>u<sub>i</sub></em><sup>(<em>t</em>)</sup> &minus; &theta;<sub><em>i</em></sub>) is the Heaviside spike emission (optionally regulated by soft <em>k</em>-winners-take-all lateral inhibition retaining the top <em>k</em> active neurons per step to induce quasi-orthogonal codes). The output layer uses a non-spiking leaky membrane-potential readout <em>v</em><sub>out</sub> scaled by a learnable scalar temperature &tau; &isin; [0.25, 5.0] and trained during offline Stage-0 warm-start with TMC loss [4].
-  </p>
-  <p>
-    During online continual deployment, autograd is disabled completely. Following OTTT [2], each layer maintains a compact, neuron-local exponentially weighted pre-synaptic trace vector <strong>a</strong><sub>&ell;</sub> (&lambda;=0.5), occupying only <strong>1,376&nbsp;B</strong> total across all three layers—a <strong>98.4% reduction</strong> compared with dense synaptic trace matrices (84,672&nbsp;B in our STILL-DenseTrace reference):
-  </p>
   <div class="eq-row">
-    <div class="eq"><strong>a</strong><sub>&ell;</sub> &larr; &lambda; <strong>a</strong><sub>&ell;</sub> + (1 &minus; &lambda;) <strong>s&#772;</strong><sub>&ell;</sub> , &nbsp;&nbsp; &Delta;<strong>W</strong><sub>&ell;</sub> = &minus;&eta; &middot; g(z<sub>t</sub>) &middot; <strong>m</strong><sub>&ell;</sub> &odot; (<strong>e</strong><sub>&ell;</sub> <strong>a</strong><sub>&ell;&minus;1</sub><sup>&top;</sup> / <strong>&sigma;</strong><sub>&ell;</sub>)</div>
+    <div class="eq">v<sub>out</sub><sup>(t)</sup> = &beta;<sub>out</sub> v<sub>out</sub><sup>(t&minus;1)</sup> + (1&minus;&beta;<sub>out</sub>)(<strong>W</strong><sub>out</sub><strong>s</strong><sub>2</sub><sup>(t)</sup> + <strong>b</strong><sub>out</sub>), &nbsp;&nbsp; <strong>z</strong><sup>(t)</sup> = v<sub>out</sub><sup>(t)</sup>/&tau;</div>
     <div class="eq-num">(2)</div>
   </div>
   <p class="noindent">
-    Here <strong>e</strong><sub>&ell;</sub> denotes the local modulated prediction error (using class-weighted BCE residual at the readout and symmetric transpose feedback gated by the surrogate-derivative window at hidden layers), <strong>&sigma;</strong><sub>&ell;</sub> is an <em>O</em>(<em>N</em>) per-neuron running RMS normalizer (~1.2&nbsp;KiB) providing Adam-like scale invariance without optimizer state bloat, and <strong>m</strong><sub>&ell;</sub> implements per-neuron activity-dependent metaplasticity [12], [13]:
+    where <em>s<sub>i</sub></em><sup>(<em>t</em>)</sup> = <em>H</em>(<em>u<sub>i</sub></em><sup>(<em>t</em>)</sup> &minus; &theta;<sub><em>i</em></sub>) is the Heaviside spike emission (optionally regulated by soft <em>k</em>-winners-take-all lateral inhibition), <strong>z</strong><sup>(<em>T</em>)</sup> is the final readout logit, and &tau; = clip(softplus(log_temp), 0.25, 5.0). Stage-0 offline warm-start uses surrogate-gradient BPTT with linearly weighted TMC loss [4].
+  </p>
+  <p>
+    During online continual deployment, autograd is disabled completely (<code>@torch.no_grad()</code>). Inspired by OTTT [2]—and stated explicitly as a <em>time-averaged neuron-local rate-trace approximation</em> rather than exact per-timestep OTTT gradients—each layer tracks a pre-synaptic vector <strong>a</strong><sub>&ell;</sub> (&lambda;=0.45, occupying exactly <strong>1,376&nbsp;B</strong> across 76+160+108 FP32 neurons, 98.4% smaller than STILL-DenseTrace's 84,672&nbsp;B synaptic matrix). Live updates use smoothed <strong>a</strong><sub>&ell;</sub> while replay mini-batches use instantaneous batch-mean rates <strong>s&#772;</strong><sub>&ell;</sub> to avoid cross-contaminating unrelated shuffled samples:
   </p>
   <div class="eq-row">
-    <div class="eq">m<sub>ij</sub> = <span class="rm">clip</span><big>(</big>exp(&minus;&kappa; &nu;<sub>i</sub> |W<sub>ij</sub>|), 0.15, 1.0<big>)</big></div>
+    <div class="eq"><strong>a</strong><sub>&ell;</sub> &larr; 0.45 <strong>a</strong><sub>&ell;</sub> + 0.55 <strong>s&#772;</strong><sub>&ell;</sub> , &nbsp;&nbsp; &Delta;<strong>W</strong><sub>&ell;</sub> = &minus;&eta;<sub>&ell;</sub> g(z<sub>t</sub>) <strong>m</strong><sub>&ell;</sub> &odot; (<strong>e</strong><sub>&ell;</sub> <strong>p</strong><sub>&ell;&minus;1</sub><sup>&top;</sup> / <strong>&sigma;</strong><sub>&ell;</sub>)</div>
     <div class="eq-num">(3)</div>
   </div>
   <p class="noindent">
-    where &nu;<sub><em>i</em></sub> tracks neuron <em>i</em>'s smoothed activity importance. Finally, a dual-timescale astrocyte-inspired novelty gate <em>g</em>(<em>z<sub>t</sub></em>) &isin; [0.35, 1.0] [14] compares fast (&alpha;=0.15) and slow (&alpha;=0.01) exponential moving averages of pre-update loss to throttle plasticity during stable regimes while remaining responsive (floor <em>g</em><sub>min</sub>=0.35) to genuine distribution shifts. When enabled, a byte-tracked reservoir replay buffer draws mini-batches alongside live updates.
+    with layer-wise learning rates &eta;<sub>out</sub>=3&times;10<sup>&minus;3</sup>, &eta;<sub>fc2</sub>=0.50&eta;<sub>out</sub>, &eta;<sub>fc1</sub>=0.30&eta;<sub>out</sub>, weight decay 10<sup>&minus;4</sup>, and clipping &plusmn;2.0. Hidden error modulation uses symmetric transpose feedback multiplied by the time-averaged fast-sigmoid surrogate derivative <em>T</em><sup>&minus;1</sup>&Sigma;<sub><em>t</em></sub>(1 + 4|<em>u</em><sup>(<em>t</em>)</sup>|)<sup>&minus;2</sup>. The per-neuron RMS normalizer <strong>&sigma;</strong><sub>&ell;</sub> (EMA 0.96, <strong>1,216&nbsp;B</strong>) provides Adam-like scale invariance at <em>O</em>(<em>N</em>) cost, and per-neuron metaplasticity <strong>m</strong><sub>&ell;</sub> (<strong>1,216&nbsp;B</strong>, inspired by TACOS [13] and CLP-SNN [12]) follows:
+  </p>
+  <div class="eq-row">
+    <div class="eq">m<sub>ij</sub> = <span class="rm">clip</span><big>(</big>exp(&minus;0.65 &nu;<sub>i</sub> |W<sub>ij</sub>|), 0.15, 1.0<big>)</big></div>
+    <div class="eq-num">(4)</div>
+  </div>
+  <p class="noindent">
+    where &nu;<sub><em>i</em></sub> updates via EMA 0.992 from |<em>e</em><sub>out,<em>i</em></sub>| (clamped to [0, 2]) at the readout and mean spike rate <em>s&#772;</em><sub>&ell;,<em>i</em></sub> at hidden layers. The dual-timescale astrocyte-inspired novelty gate <em>g</em>(<em>z<sub>t</sub></em>) (<strong>32&nbsp;B</strong>, [14]) compares fast (&alpha;=0.15) and slow (&alpha;=0.01) pre-update loss EMAs against a Huber-clipped (&plusmn;3&sigma;) prior baseline (warmup 30 steps, <em>z</em><sub>th</sub>=1.5, scale 0.9, floor <em>g</em><sub>min</sub>=0.35), applying softened gain 0.5(<em>g</em>+0.6) to replay updates:
+  </p>
+  <div class="eq-row">
+    <div class="eq">g(z<sub>t</sub>) = 0.35 + 0.65 &middot; &sigma;<big>(</big>(z<sub>t</sub> &minus; 1.5)/0.9<big>)</big></div>
+    <div class="eq-num">(5)</div>
+  </div>
+  <p class="noindent">
+    <em>State-reset parity:</em> Matching GRU single-step online adaptation, both STILL and GRU pass <code>state=None</code> during <code>adapt_step</code>; during streaming evaluation, both carry persistent cross-frame state reset solely at episode boundaries.
   </p>
 
-  <h3>C. Conventional ANN Baselines &amp; Memory Fairness</h3>
+  <h3>C. Conventional ANN Baselines &amp; True Persistent Memory</h3>
   <p class="noindent">
-    Branch&nbsp;B implements three parameter-matched conventional architectures trained with Adam (lr=1.5&times;10<sup>&minus;3</sup> online, 2&times;10<sup>&minus;3</sup> Stage-0) and gradient clipping (2.0): (1) an exact-parity feedforward <strong>MLP</strong> (76 &rarr; 160 &rarr; 108 &rarr; 36 SiLU, 33,632 params); (2) a recurrent <strong>GRU</strong> (64 hidden units, 32,228 params); and (3) a causal 1D-convolutional <strong>TCN</strong> (64 channels, kernel 3, window 5, 29,348 params). We evaluate pure online fine-tuning (0&nbsp;B), reservoir Experience Replay (ER), DER++ [7] (using a dedicated 604&nbsp;B/entry logit-augmented buffer), A-GEM [8] (gradient projection against episodic reference batches), and interleaved offline <em>Joint</em> upper bounds. Every tensor—weights, recurrent/membrane states, eligibility traces, RMS/metaplasticity vectors, gate scalars, and replay backing arrays—counts toward a model's reported total byte footprint (Table&nbsp;I).
+    Branch&nbsp;B implements parameter-matched conventional architectures: feedforward <strong>MLP</strong> (33,632 params), recurrent <strong>GRU</strong> (32,228 params), and causal <strong>TCN</strong> (29,348 params), evaluated with <strong>Adam</strong> (lr=1.5&times;10<sup>&minus;3</sup>) and zero-state <strong>SGD</strong> (lr=8&times;10<sup>&minus;3</sup>) controls, plus ER, DER++ [7] (604&nbsp;B/entry logit buffer), A-GEM [8], and interleaved <em>Joint</em> upper bounds. Critically, our audit distinguishes <em>replay memory</em> from <em>true total persistent RAM</em> (weights + activation/threshold state + optimizer <code>m+v</code> or plasticity metadata + replay). At 0&nbsp;B replay, Adam's FP32 <code>m+v</code> buffers (2&times;<em>W</em>) add <strong>+269,056&nbsp;B</strong> (MLP), <strong>+257,824&nbsp;B</strong> (GRU), and <strong>+234,784&nbsp;B</strong> (TCN), yielding <strong>2.7–2.8&times; larger persistent RAM</strong> than STILL's 141,876&nbsp;B (3,840&nbsp;B total plasticity state)—Table&nbsp;II.
   </p>
 
   <!-- ==================== FULL-WIDTH FIG 2 (GAZEBO + TRAJS) ==================== -->
@@ -433,86 +471,77 @@
 
   <!-- ==================== TABLE I ==================== -->
   <div class="table-wrap span-block">
-    <div class="table-caption"><strong>Table I</strong>Model Taxonomy, Capacity Parity, and Online Continual-Learning Rules</div>
+    <div class="table-caption"><strong>Table II</strong>Model Taxonomy, Capacity Parity, and True Total Persistent Memory (0 B Replay)</div>
     <table>
       <thead>
         <tr>
           <th>Model (Technical Name)</th>
           <th>Architecture</th>
-          <th>Online Update Rule</th>
           <th class="num">Params</th>
-          <th class="num">Trace / Meta State</th>
-          <th>Online Autograd?</th>
+          <th class="num">Weights + State</th>
+          <th class="num">Opt. <code>m+v</code> / Meta</th>
+          <th class="num">Total Persistent (0 B)</th>
+          <th>Online BP?</th>
         </tr>
       </thead>
       <tbody>
         <tr class="hl">
           <td><strong>STILL (OTTT+Meta+AGMP)</strong></td>
-          <td>PLIF SNN, 76&rarr;160&rarr;108&rarr;36, <em>T</em>=4, direct</td>
-          <td>3-layer OTTT + RMS + metaplasticity + AGMP</td>
+          <td>PLIF SNN, 76&rarr;160&rarr;108&rarr;36, <em>T</em>=4</td>
           <td class="num">33,937</td>
-          <td class="num">1,376 B + 2.4 KiB</td>
+          <td class="num">138,036 B</td>
+          <td class="num"><strong>3,840 B</strong></td>
+          <td class="num"><strong>141,876 B (138.6 KiB)</strong></td>
           <td>No (<code>no_grad</code>)</td>
         </tr>
         <tr class="hl">
           <td><strong>STILL (Frozen-Encoder Local)</strong></td>
-          <td>PLIF SNN, <em>T</em>=4, <code>fc1</code> frozen online</td>
-          <td>Readout + <code>fc2</code> OTTT + RMS + meta + AGMP</td>
+          <td>PLIF SNN, <em>T</em>=4, <code>fc1</code> frozen</td>
           <td class="num">33,937</td>
-          <td class="num">1,376 B + 2.4 KiB</td>
-          <td>No (<code>no_grad</code>)</td>
-        </tr>
-        <tr>
-          <td>STILL (OTTT-ER)</td>
-          <td>PLIF SNN, <em>T</em>=4, direct</td>
-          <td>3-layer OTTT + RMS + ER (no meta/AGMP)</td>
-          <td class="num">33,937</td>
-          <td class="num">1,376 B + 1.2 KiB</td>
-          <td>No (<code>no_grad</code>)</td>
-        </tr>
-        <tr>
-          <td>STILL (OTTT+DER++)</td>
-          <td>PLIF SNN, <em>T</em>=4, direct</td>
-          <td>Zero-BP blended soft-logit distillation + ER</td>
-          <td class="num">33,937</td>
-          <td class="num">1,376 B + 2.4 KiB</td>
+          <td class="num">138,036 B</td>
+          <td class="num"><strong>3,840 B</strong></td>
+          <td class="num"><strong>141,876 B (138.6 KiB)</strong></td>
           <td>No (<code>no_grad</code>)</td>
         </tr>
         <tr>
           <td>STILL-DenseTrace</td>
-          <td>Homog. LIF, <em>T</em>=8, &delta;-rate encoding</td>
-          <td>Dense <em>O</em>(<em>N</em>&middot;<em>M</em>) eligibility traces + ER</td>
+          <td>Homog. LIF, <em>T</em>=8, &delta;-rate</td>
           <td class="num">33,632</td>
+          <td class="num">136,416 B</td>
           <td class="num">84,672 B</td>
+          <td class="num">221,088 B (215.9 KiB)</td>
           <td>No (<code>no_grad</code>)</td>
         </tr>
         <tr>
-          <td>MLP (ER / DER++ / Online FT)</td>
+          <td>MLP (SGD) / MLP (Adam)</td>
           <td>SiLU MLP, 76&rarr;160&rarr;108&rarr;36</td>
-          <td>Adam (lr=1.5&times;10<sup>&minus;3</sup>) + ER / DER++ / FT</td>
           <td class="num">33,632</td>
-          <td class="num">0 B</td>
+          <td class="num">134,528 B</td>
+          <td class="num">0 / 269,056 B</td>
+          <td class="num">134.5 / <strong>403.6 KiB</strong></td>
           <td>Yes (BP)</td>
         </tr>
         <tr>
-          <td>GRU (ER / DER++ / A-GEM / FT)</td>
+          <td>GRU (SGD) / GRU (Adam)</td>
           <td>GRU, 76&rarr;64&rarr;64&rarr;36</td>
-          <td>Adam + ER / DER++ / A-GEM / FT</td>
           <td class="num">32,228</td>
-          <td class="num">256 B (state)</td>
+          <td class="num">129,168 B</td>
+          <td class="num">0 / 257,824 B</td>
+          <td class="num">129.2 / <strong>387.0 KiB</strong></td>
           <td>Yes (BP)</td>
         </tr>
         <tr class="last">
-          <td>TCN (Causal, ER)</td>
+          <td>TCN (Causal, Adam)</td>
           <td>Causal 1D-Conv (<em>k</em>=3, <em>w</em>=5)</td>
-          <td>Adam + ER over rolling frame window</td>
           <td class="num">29,348</td>
-          <td class="num">window buf</td>
+          <td class="num">118,912 B</td>
+          <td class="num">234,784 B</td>
+          <td class="num">353,696 B (345.4 KiB)</td>
           <td>Yes (BP)</td>
         </tr>
       </tbody>
     </table>
-    <div class="tbl-note">All networks consume identical input tensors and produce identical 36-dim multi-horizon risk logits. Stage-0 warm-start uses 14 epochs of offline training on the initial curriculum environment.</div>
+    <div class="tbl-note">STILL's 3,840&nbsp;B plasticity state comprises 1,376&nbsp;B OTTT traces + 1,216&nbsp;B per-neuron RMS + 1,216&nbsp;B metaplasticity + 32&nbsp;B AGMP gate (~70&times; smaller than Adam's 269,056&nbsp;B moment buffers).</div>
   </div>
 
   <!-- ==================== SECTION IV ==================== -->
@@ -535,7 +564,7 @@
 
   <h3>A. The Memory Phase Boundary (76-dim, n=45 runs/pt)</h3>
   <p class="noindent">
-    Fig.&nbsp;3A and Table&nbsp;II reveal a remarkably crisp phase transition governing whether spiking local plasticity outperforms gradient replay:
+    Fig.&nbsp;3A and Table&nbsp;III reveal a remarkably crisp phase transition governing whether spiking local plasticity outperforms gradient replay:
   </p>
   <ul>
     <li><strong>Zone&nbsp;1 — Memory-Free CL (0&nbsp;B replay):</strong> STILL dominates every ANN baseline (Fig.&nbsp;4). STILL (Frozen-Encoder Local) achieves <strong>0.724 IQM AUROC</strong> and STILL (3-Layer Local) reaches <strong>0.713</strong>, versus 0.684 for MLP and 0.667 for GRU (<em>p</em><sub>holm</sub> = 1.95&times;10<sup>&minus;10</sup> and 7.17&times;10<sup>&minus;8</sup> vs. MLP; 3.20&times;10<sup>&minus;7</sup> vs. GRU). More strikingly, STILL cuts first-environment forgetting roughly in half (&minus;0.076 vs. &minus;0.155 for MLP), nearly halves Brier error (0.0930 vs. 0.1653), and preserves stronger generalization to unseen <em>Env&nbsp;U</em> (0.526 vs. 0.455).</li>
@@ -551,9 +580,9 @@
     </figure>
   </div>
 
-  <!-- ==================== TABLE II ==================== -->
+  <!-- ==================== TABLE III ==================== -->
   <div class="table-wrap span-block">
-    <div class="table-caption"><strong>Table II</strong>Replay-Scarce Continual-Learning Phase Boundary (76-dim &amp; Raw 40-dim, <em>n</em>=45 Runs/Point)</div>
+    <div class="table-caption"><strong>Table III</strong>Replay-Scarce Continual-Learning Phase Boundary (76-dim &amp; Raw 40-dim, <em>n</em>=45 Runs/Point)</div>
     <table>
       <thead>
         <tr>
@@ -648,18 +677,31 @@
   <div class="span-block">
     <figure>
       <img src="../docs/figures/fig3_zero_replay_proof.png" alt="Zero Replay Proof">
-      <figcaption><strong>Fig. 4.</strong> Memory-free continual learning (0&nbsp;B replay, 76-dim, <em>n</em>=45 runs/model). Under pure sequential adaptation without rehearsal, STILL outperforms both Adam-updated MLP and GRU across all three pillars of continual learning: (A) higher aggregate AUROC (<em>p</em><sub>holm</sub> = 1.95&times;10<sup>&minus;10</sup> vs. MLP), (B) half the first-environment forgetting drop, and (C) substantially lower Brier calibration error.</figcaption>
+      <figcaption><strong>Fig. 4.</strong> Memory-free continual learning (0&nbsp;B replay, 76-dim, <em>n</em>=45 runs/model) against Adam baselines. STILL outperforms Adam-updated MLP and GRU across all three metrics—higher AUROC (<em>p</em><sub>holm</sub> = 1.95&times;10<sup>&minus;10</sup> vs. MLP), half the forgetting drop, and nearly half the Brier error—using 2.7–2.8&times; less persistent RAM (138.6 vs. 377.9–394.1&nbsp;KiB). See Fig.&nbsp;10 for zero-state SGD controls.</figcaption>
     </figure>
   </div>
 
-  <h3>B. Raw-Stream Test (40-dim, No &Delta;LiDAR)</h3>
+  <!-- ==================== FULL-WIDTH FIG 10 (TOTAL PERSISTENT MEMORY & SGD) ==================== -->
+  <div class="span-block">
+    <figure>
+      <img src="../docs/figures/fig10_total_memory_and_sgd.png" alt="Persistent Memory Audit and Adam vs SGD Crossover">
+      <figcaption><strong>Fig. 10.</strong> Persistent-memory audit exposing the optimizer-state confound (<em>n</em>=45 runs/point). (A) Dense replay crossover (0&nbsp;B&rarr;64&nbsp;KiB): at 0&nbsp;B replay, zero-state MLP (SGD, 0.794) and GRU (SGD, 0.766) outperform both Adam (0.667–0.687) and STILL (0.713–0.724), revealing that adaptive moment scaling destabilizes rehearsal-free shifts. From 8–64&nbsp;KiB replay, however, SGD flatlines (0.805–0.812) while STILL surges past it (0.815–0.860, <em>p</em><sub>holm</sub>&nbsp;&le;&nbsp;3.11&times;10<sup>&minus;6</sup> vs. MLP SGD at 32–64&nbsp;KiB). (B) Plotting against <em>true total persistent RAM</em> (weights + state + optimizer/meta + replay) places STILL on a dominant 138–203&nbsp;KiB Pareto frontier—matching MLP (Adam) across 8–32&nbsp;KiB with ~258&nbsp;KiB less persistent memory.</figcaption>
+    </figure>
+  </div>
+
+  <h3>B. Adam vs. SGD Audit &amp; True Persistent Memory</h3>
   <p class="noindent">
-    We hypothesized that removing precomputed &Delta;LiDAR closing speed would severely handicap the stateless MLP and expose the benefit of persistent membrane dynamics. The experiment delivered a subtler, more illuminating finding (Fig.&nbsp;3B). At <strong>0&nbsp;B replay</strong>, STILL's advantage widened dramatically: Frozen-Encoder STILL hit <strong>0.731</strong> versus 0.676 for both MLP and GRU and 0.678 for TCN (+0.081 mean gain, <em>p</em><sub>holm</sub> = 1.14&times;10<sup>&minus;12</sup> vs. MLP, 3.30&times;10<sup>&minus;10</sup> vs. GRU). Yet with 256&nbsp;KiB replay, MLP still scored <strong>0.883</strong>—and even offline MLP Joint (40d) hit <strong>0.903</strong> (above STILL Joint 0.894 and GRU Joint 0.876). Thus, our 0.5–2.0&nbsp;s LiDAR-sector risk labels are largely predictable from instantaneous geometry and ego velocity alone; STILL's advantage over ANNs stems primarily from <em>local-plasticity stability under memory scarcity</em> rather than long-range sequence decoding.
+    Adding zero-state SGD controls exposed the single most important nuance in this study (Fig.&nbsp;10). At 0&nbsp;B replay, <strong>MLP (SGD, 0.794)</strong> and <strong>GRU (SGD, 0.766)</strong> actually outperformed both STILL (0.713–0.724, <em>p</em><sub>holm</sub>=2.56&times;10<sup>&minus;12</sup>) and Adam (0.687/0.667): adaptive per-neuron step scaling (whether Adam or STILL's local RMS) amplifies catastrophic drift when zero replay is available. Once even 8–64&nbsp;KiB replay is present, the roles invert sharply—plain SGD saturates at 0.805–0.812, while STILL (using just 3,840&nbsp;B plasticity state) climbs to <strong>0.815 (8K) &rarr; 0.829 (12K) &rarr; 0.833 (16K) &rarr; 0.852 (32K) &rarr; 0.860 (48K)</strong>, beating MLP (SGD) by +0.032 to +0.037 (<em>p</em><sub>holm</sub>&nbsp;&le;&nbsp;3.11&times;10<sup>&minus;6</sup>) and matching MLP (Adam) across 8–32&nbsp;KiB (<em>p</em><sub>holm</sub>=1.00) at <strong>~70&times; smaller optimizer/plasticity state</strong>.
   </p>
 
-  <h3>C. Comprehensive 14-Model CL Comparison</h3>
+  <h3>C. Raw-Stream (40-dim) &amp; Occluded-Intersection Tests</h3>
   <p class="noindent">
-    Fig.&nbsp;5 and Table&nbsp;III summarize the full 14-model benchmark at 256&nbsp;KiB–1&nbsp;MiB memory ceilings. As an interleaved offline upper bound on 76-dim features, <strong>STILL (Joint)</strong> achieved <strong>0.898 [0.897, 0.901]</strong>, edging out GRU (Joint) at 0.885 [0.882, 0.888]. Online, MLP (ER, 256&nbsp;KiB) led all adaptive learners at 0.885 [0.883, 0.888] (Brier 0.0712), followed closely by zero-backprop <strong>STILL (OTTT-ER, 256&nbsp;KiB)</strong> at <strong>0.876</strong>, STILL (OTTT+Meta+AGMP, 1&nbsp;MiB) at 0.867, and 256&nbsp;KiB at 0.865.
+    We hypothesized that removing precomputed &Delta;LiDAR closing speed would severely handicap the stateless MLP and expose the benefit of persistent membrane dynamics. The experiment delivered a subtler, more illuminating finding (Fig.&nbsp;3B). At <strong>0&nbsp;B replay</strong>, STILL's advantage widened dramatically: Frozen-Encoder STILL hit <strong>0.731</strong> versus 0.676 for both MLP and GRU and 0.678 for TCN (+0.081 mean gain, <em>p</em><sub>holm</sub> = 1.14&times;10<sup>&minus;12</sup> vs. MLP, 3.30&times;10<sup>&minus;10</sup> vs. GRU). Yet with 256&nbsp;KiB replay, MLP still scored <strong>0.883</strong>—and even offline MLP Joint (40d) hit <strong>0.903</strong> (above STILL Joint 0.894 and GRU Joint 0.876). Thus, our 0.5–2.0&nbsp;s LiDAR-sector risk labels are largely predictable from instantaneous geometry and ego velocity alone; STILL's advantage over ANNs stems primarily from <em>local-plasticity stability under memory scarcity</em> rather than long-range sequence decoding. On the stricter synthetic <strong>occluded dynamic intersection</strong> benchmark (40-dim raw LiDAR + opaque corner walls + burst dropouts, Fig.&nbsp;11B, <em>n</em>=30), STILL beats GRU and TCN across all budgets (<em>p</em><sub>holm</sub>&le;4.53&times;10<sup>&minus;3</sup>), reaches 0.850 at 0&nbsp;B (vs. MLP Adam 0.815, <em>p</em><sub>holm</sub>=0.105), and statistically ties MLP (Adam) at 64&nbsp;KiB (0.888 vs. 0.890, <em>p</em><sub>holm</sub>=0.477) with ~258&nbsp;KiB less persistent RAM.
+  </p>
+
+  <h3>D. Comprehensive 14-Model CL Comparison</h3>
+  <p class="noindent">
+    Fig.&nbsp;5 and Table&nbsp;IV summarize the full 14-model benchmark at 256&nbsp;KiB–1&nbsp;MiB memory ceilings. As an interleaved offline upper bound on 76-dim features, <strong>STILL (Joint)</strong> achieved <strong>0.898 [0.897, 0.901]</strong>, edging out GRU (Joint) at 0.885 [0.882, 0.888]. Online, MLP (ER, 256&nbsp;KiB) led all adaptive learners at 0.885 [0.883, 0.888] (Brier 0.0712), followed closely by zero-backprop <strong>STILL (OTTT-ER, 256&nbsp;KiB)</strong> at <strong>0.876</strong>, STILL (OTTT+Meta+AGMP, 1&nbsp;MiB) at 0.867, and 256&nbsp;KiB at 0.865.
   </p>
   <p>
     Two standard ANN continual-learning baselines fared unexpectedly poorly in task-free robotics streams. <strong>DER++</strong> over-anchored logit outputs learned in Stage&nbsp;0 when transitioning from static <em>Env&nbsp;A</em> into dynamic <em>Env&nbsp;B/C</em>, degrading GRU from 0.844 to 0.812 and MLP from 0.885 to 0.828; increasing DER++ replay 4&times; to 1&nbsp;MiB failed to recover (0.812). <strong>A-GEM</strong> collapsed to 0.719 (Brier 0.1214) because conflicting unsegmented gradients frequently triggered destructive projections. Causal <strong>TCN</strong> struggled under single-step online updates (0.713, Brier 0.1234). Across every non-MLP online comparator, zero-backprop STILL won by wide Holm-Bonferroni margins (<em>p</em><sub>holm</sub> &le; 6.11&times;10<sup>&minus;6</sup>).
@@ -673,9 +715,9 @@
     </figure>
   </div>
 
-  <!-- ==================== TABLE III ==================== -->
+  <!-- ==================== TABLE IV (HOLM) ==================== -->
   <div class="table-wrap">
-    <div class="table-caption"><strong>Table III</strong>Holm-Bonferroni Paired Wilcoxon Tests (<em>n</em>=45)</div>
+    <div class="table-caption"><strong>Table IV</strong>Holm-Bonferroni Paired Wilcoxon Tests (<em>n</em>=45)</div>
     <table>
       <thead>
         <tr>
@@ -699,7 +741,7 @@
     <div class="tbl-note">Positive &Delta;AUROC and negative &Delta;Brier favor the first model.</div>
   </div>
 
-  <h3>D. Component Ablations, kWTA Sparsity &amp; Sparse Labels</h3>
+  <h3>E. Component, Leave-One-Out, kWTA &amp; Sparse-Label Ablations</h3>
   <p class="noindent">
     Controlled single-factor ablations at 256&nbsp;KiB replay (Fig.&nbsp;6, <em>n</em>=15 seeds) pinpoint what actually drives STILL's performance. Replacing &delta;-rate input encoding with direct analog encoding added +0.031 to +0.035 AUROC (<em>p</em> = 6.10&times;10<sup>&minus;5</sup>); symmetric transpose feedback outperformed fixed random eRBP (+0.024 to +0.058, <em>p</em> = 6.10&times;10<sup>&minus;5</sup>); enabling plasticity in <code>fc1</code> raised <em>ABCA</em> by +0.053 and <em>ABCBCA</em> by +0.046 (though freezing <code>fc1</code> protected rehearsal-free streams better—highlighting a crisp stability–plasticity switch). Running <em>T</em>=4 sub-steps nearly matched <em>T</em>=8 at ~1.5&times; lower software latency.
   </p>
@@ -723,9 +765,17 @@
     </figure>
   </div>
 
-  <h3>E. Closed-Loop Navigation in Gazebo Sim 8 (288 Episodes)</h3>
+  <!-- ==================== FULL-WIDTH FIG 11 (LOO + OCCLUDED) ==================== -->
+  <div class="span-block">
+    <figure>
+      <img src="../docs/figures/fig11_loo_and_occluded.png" alt="Leave-One-Out Ablation and Occluded Dynamic Intersection">
+      <figcaption><strong>Fig. 11.</strong> Causal decomposition and temporal-occlusion benchmark. (A) Leave-one-out STILL ablation (<em>n</em>=45 runs/point vs. Full STILL, *** <em>p</em><sub>holm</sub>&lt;0.01): local per-neuron RMS exhibits a dramatic sign flip—hurting 0&nbsp;B CL (+0.046 when removed, <em>p</em><sub>holm</sub>=4.52&times;10<sup>&minus;8</sup>) yet driving the 16&nbsp;KiB replay leap (&minus;0.042 when removed, <em>p</em><sub>holm</sub>=2.39&times;10<sup>&minus;12</sup>)—while AGMP gating is critical at 0&nbsp;B (&minus;0.024, <em>p</em><sub>holm</sub>=7.76&times;10<sup>&minus;9</sup>). Pre-synaptic trace smoothing (&lambda;=0.45), per-neuron metaplasticity, and TMC init are statistically neutral on AUROC (<em>p</em><sub>holm</sub>=1.00). (B) Synthetic non-Markovian occluded dynamic intersection (40-dim raw LiDAR + burst dropouts, <em>n</em>=30): STILL beats GRU and TCN across all budgets (<em>p</em><sub>holm</sub>&le;4.53&times;10<sup>&minus;3</sup>) and matches MLP (Adam) at 64&nbsp;KiB (0.888 vs. 0.890, <em>p</em><sub>holm</sub>=0.477).</figcaption>
+    </figure>
+  </div>
+
+  <h3>F. Closed-Loop Navigation in Gazebo Sim 8 (288 Episodes)</h3>
   <p class="noindent">
-    Level-2 results (Fig.&nbsp;8, Table&nbsp;IV) confirm that Level-1 risk-prediction behavior translates meaningfully into physical robot dynamics. On nominal <em>Env&nbsp;A</em><sub>base</sub>, every controller reached 100.0% success with zero physical bumper collisions. On the noisy, crowded dynamic arena <em>Env&nbsp;C</em><sub>adapt</sub>, classical Nav2 MPPI dropped to <strong>83.3% success</strong> (SPL 0.815, 83.1 near-misses/ep), whereas <strong>every learned controller achieved 100.0% success</strong> (SPL 0.973–0.981, 43.8–64.2 near-misses/ep), with STILL (256&nbsp;KiB) yielding the lowest linear jerk (0.124).
+    Level-2 results (Fig.&nbsp;8, Table&nbsp;V) confirm that Level-1 risk-prediction behavior translates meaningfully into physical robot dynamics. On nominal <em>Env&nbsp;A</em><sub>base</sub>, every controller reached 100.0% success with zero physical bumper collisions. On the noisy, crowded dynamic arena <em>Env&nbsp;C</em><sub>adapt</sub>, classical Nav2 MPPI dropped to <strong>83.3% success</strong> (SPL 0.815, 83.1 near-misses/ep), whereas <strong>every learned controller achieved 100.0% success</strong> (SPL 0.973–0.981, 43.8–64.2 near-misses/ep), with STILL (256&nbsp;KiB) yielding the lowest linear jerk (0.124).
   </p>
   <p>
     Most tellingly, on return to static <em>Env&nbsp;A</em><sub>return</sub>, <strong>GRU (Online FT, 0&nbsp;B) was the sole controller exhibiting closed-loop catastrophic forgetting</strong>: success dropped &minus;8.3&nbsp;pp (100% &rarr; 91.7%), SPL fell &minus;0.088, and near-misses surged +37.0/ep. In sharp contrast, memory-free <strong>STILL (Local, 0&nbsp;B) retained 100.0% success</strong> (&Delta;SPL &minus;0.008, &Delta;Near +4.7/ep; &minus;32.5 near-misses/ep vs. GRU, <em>p</em> = 0.094). With 256&nbsp;KiB replay, GRU (ER) slightly edged STILL (256&nbsp;KiB) on <em>A</em><sub>return</sub> SPL (+0.016, <em>p</em> = 0.031) and near-misses (9.2 vs. 31.0/ep), mirroring the high-replay Level-1 crossover, while STILL (1&nbsp;MiB) matched 100.0% retention with the widest minimum clearance (0.26&nbsp;m). All live predictors ran in 0.7–4.0&nbsp;ms tail latency—well inside Nav2's 100&nbsp;ms (10&nbsp;Hz) control budget.
@@ -739,9 +789,9 @@
     </figure>
   </div>
 
-  <!-- ==================== TABLE IV ==================== -->
+  <!-- ==================== TABLE V (CLOSED LOOP) ==================== -->
   <div class="table-wrap span-block">
-    <div class="table-caption"><strong>Table IV</strong>Closed-Loop Gazebo Sim&nbsp;8 + ROS&nbsp;2 Jazzy Results (<em>n</em>=3 Seeds, 12 Episodes/Controller/Stage)</div>
+    <div class="table-caption"><strong>Table V</strong>Closed-Loop Gazebo Sim&nbsp;8 + ROS&nbsp;2 Jazzy Results (<em>n</em>=3 Seeds, 12 Episodes/Controller/Stage)</div>
     <table>
       <thead>
         <tr>
@@ -775,34 +825,42 @@
     <figcaption><strong>Fig. 9.</strong> Risk-probability reliability diagram on <em>ABCA</em> (seed&nbsp;0). STILL variants exhibit tighter probability calibration (ECE&nbsp;=&nbsp;0.039–0.044) than GRU (0.067) and causal TCN (0.174), closely matching MLP (0.045).</figcaption>
   </figure>
 
-  <h3>F. Calibration, NeuroBench Metrics &amp; Runtime</h3>
+  <h3>G. Calibration, NeuroBench Ops &amp; Separated Latency</h3>
   <p class="noindent">
-    Well-calibrated risk probabilities matter deeply in trajectory critics, where overconfident false negatives invite grazing collisions and overconfident false positives freeze planners. As shown in Fig.&nbsp;9, STILL's non-spiking readout calibrated with TMC [4] and scalar temperature tracks the diagonal far more closely (ECE 0.039–0.044) than GRU (0.067–0.071) or TCN (0.174). Table&nbsp;V reports NeuroBench [5] workload counts alongside single-thread laptop CPU throughput (peak RSS 611.6&nbsp;MiB). On conventional hardware, MLP is 20&times; faster than STILL (0.022&nbsp;ms vs. 0.445&nbsp;ms). Under analytical 45&nbsp;nm CMOS constants [11] (<em>Algorithm Track only</em>), STILL's dynamic compute (1.057&nbsp;&mu;J/frame) undercuts FP32 GRU (1.733&nbsp;&mu;J) by 1.64&times; yet remains 2.6&times; higher than INT8 GRU (0.404&nbsp;&mu;J), because direct analog encoding keeps the first layer dense across <em>T</em>=4 sub-steps.
+    Well-calibrated risk probabilities matter deeply in trajectory critics, where overconfident false negatives invite grazing collisions and overconfident false positives freeze planners. As shown in Fig.&nbsp;9, STILL's non-spiking readout calibrated with TMC [4] and scalar temperature tracks the diagonal far more closely (ECE 0.039–0.044) than GRU (0.067–0.071) or TCN (0.174). Table&nbsp;VI and Fig.&nbsp;12 report NeuroBench [5] workload counts alongside separated inference (<code>predict_step</code>) and online-update (<code>adapt_step</code>) wall-clock latencies on CPU and RTX&nbsp;4060 CUDA (peak RSS 608.7&nbsp;MiB). On single-thread CPU, MLP is 16&times; faster on inference (0.027 vs. 0.442&nbsp;ms) and 3.3&times; faster on online updates (0.706 vs. 2.306&nbsp;ms). Under analytical 45&nbsp;nm CMOS constants [11] (<em>Algorithm Track only</em>), STILL's dynamic compute (1.057&nbsp;&mu;J/frame) undercuts FP32 GRU (1.733&nbsp;&mu;J) by 1.64&times; yet remains 2.6&times; higher than INT8 GRU (0.404&nbsp;&mu;J), because direct analog encoding keeps the first layer dense across <em>T</em>=4 sub-steps.
   </p>
 
-  <!-- ==================== TABLE V ==================== -->
+  <!-- ==================== TABLE VI (NEUROBENCH + SEPARATED LATENCY) ==================== -->
   <div class="table-wrap">
-    <div class="table-caption"><strong>Table V</strong>NeuroBench Workload &amp; CPU Runtime</div>
+    <div class="table-caption"><strong>Table VI</strong>NeuroBench Ops &amp; Separated Latency (16 KiB)</div>
     <table>
       <thead>
         <tr>
           <th>Model</th>
           <th class="num"><em>T</em></th>
           <th class="num">Spk. Sp.</th>
-          <th class="num">MACs / SynOps</th>
-          <th class="num">CPU p50</th>
-          <th class="num">Hz</th>
+          <th class="num">MACs/SynOps</th>
+          <th class="num">CPU inf/upd</th>
+          <th class="num">CUDA inf/upd</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td>MLP (160/108)</td><td class="num">1</td><td class="num">0.00</td><td class="num">33,328 MACs</td><td class="num"><strong>0.022 ms</strong></td><td class="num">44,815</td></tr>
-        <tr><td>GRU (64h)</td><td class="num">1</td><td class="num">0.00</td><td class="num">31,744 MACs</td><td class="num">0.055 ms</td><td class="num">17,779</td></tr>
-        <tr><td>TCN (<em>k</em>=3, <em>w</em>=5)</td><td class="num">1</td><td class="num">0.00</td><td class="num">136,704 MACs</td><td class="num">0.140 ms</td><td class="num">7,005</td></tr>
-        <tr><td>STILL (<em>T</em>=4)</td><td class="num">4</td><td class="num">0.58</td><td class="num">84,196 SynOps</td><td class="num">0.445 ms</td><td class="num">2,241</td></tr>
-        <tr class="last"><td>DenseTrace (<em>T</em>=8)</td><td class="num">8</td><td class="num">0.63</td><td class="num">97,760 SynOps</td><td class="num">0.855 ms</td><td class="num">1,173</td></tr>
+        <tr><td>MLP (SGD)</td><td class="num">1</td><td class="num">0.00</td><td class="num">33,328 MACs</td><td class="num">0.03 / 0.54 ms</td><td class="num">0.07 / 1.22 ms</td></tr>
+        <tr><td>MLP (Adam)</td><td class="num">1</td><td class="num">0.00</td><td class="num">33,328 MACs</td><td class="num"><strong>0.03 / 0.71 ms</strong></td><td class="num">0.07 / 1.33 ms</td></tr>
+        <tr><td>GRU (Adam)</td><td class="num">1</td><td class="num">0.00</td><td class="num">31,744 MACs</td><td class="num">0.07 / 1.12 ms</td><td class="num">0.14 / 1.79 ms</td></tr>
+        <tr><td>TCN (<em>k</em>=3, <em>w</em>=5)</td><td class="num">1</td><td class="num">0.00</td><td class="num">136,704 MACs</td><td class="num">0.11 / 1.47 ms</td><td class="num">0.17 / 1.47 ms</td></tr>
+        <tr class="last hl"><td><strong>STILL (<em>T</em>=4)</strong></td><td class="num">4</td><td class="num">0.58</td><td class="num">84,196 SynOps</td><td class="num">0.44 / 2.31 ms</td><td class="num">0.99 / 4.26 ms</td></tr>
       </tbody>
     </table>
-    <div class="tbl-note">Connection sparsity = 0.0 for all models. Modeled 45&nbsp;nm dynamic energy (Horowitz [11], Algorithm Track): GRU INT8 = 0.404&nbsp;&mu;J, STILL <em>T</em>=4 = 1.057&nbsp;&mu;J, DenseTrace <em>T</em>=8 = 1.237&nbsp;&mu;J, GRU FP32 = 1.733&nbsp;&mu;J, 1&nbsp;ms SRAM leak = 3.223&nbsp;&mu;J. <em>System Track: not reported.</em></div>
+    <div class="tbl-note">Median p50 wall-clock latency (peak RSS 608.7&nbsp;MiB; RTX&nbsp;4060 Laptop GPU). Connection sparsity = 0.0. Modeled 45&nbsp;nm dynamic energy (Horowitz [11], Algorithm Track): GRU INT8 = 0.404&nbsp;&mu;J, STILL <em>T</em>=4 = 1.057&nbsp;&mu;J, DenseTrace <em>T</em>=8 = 1.237&nbsp;&mu;J, GRU FP32 = 1.733&nbsp;&mu;J, 1&nbsp;ms SRAM leak = 3.223&nbsp;&mu;J. <em>System Track: not reported.</em></div>
+  </div>
+
+  <!-- ==================== FULL-WIDTH FIG 12 (SEPARATED LATENCY) ==================== -->
+  <div class="span-block">
+    <figure>
+      <img src="../docs/figures/fig12_separated_latency.png" alt="Separated Inference vs Online Update Latency">
+      <figcaption><strong>Fig. 12.</strong> Separated median inference (<code>predict_step</code>) and online-update (<code>adapt_step</code>) wall-clock latency on (A) single-thread CPU and (B) RTX&nbsp;4060 Laptop CUDA GPU (16&nbsp;KiB replay, total persistent RAM annotated in KiB). Tiny batch-size-1 networks run faster on CPU than CUDA due to kernel-launch overhead; all models run &ge;23&times; faster than Nav2's 10&nbsp;Hz (100&nbsp;ms) control cycle.</figcaption>
+    </figure>
   </div>
 
   <!-- ==================== SECTION VI ==================== -->
@@ -811,13 +869,13 @@
     Stepping back from the tables, the central lesson of this project is neither "SNNs replace ANNs" nor "SNNs are hype." It is far more useful for practicing roboticists: <strong>learning paradigm choice should follow the robot's memory budget</strong>.
   </p>
   <div class="callout">
-    <strong>Core Takeaway:</strong> When an edge robot cannot afford generous episodic replay (0%–1.5% of lifetime stream), STILL's zero-backpropagation local plasticity significantly outperforms MLP, GRU, and TCN at 0&nbsp;B and matches full-backprop MLP+ER with superior calibration across 4–32&nbsp;KiB. When abundant replay memory (&ge;3%–12%) and conventional CPUs/GPUs are available, a simple feedforward MLP with ER remains the strongest, fastest baseline.
+    <strong>Core Takeaway:</strong> Learning paradigm choice should follow the robot's <em>total persistent RAM budget</em> (including optimizer states), not replay size alone. Adaptive per-neuron scaling (Adam or local RMS) is a double-edged sword: it hurts 0&nbsp;B continual learning relative to zero-state SGD, yet unlocks strong multi-environment learning once 8–64&nbsp;KiB replay is present. STILL delivers Adam-grade adaptability across the 138–203&nbsp;KiB Pareto frontier at <strong>~70&times; smaller optimizer/plasticity state</strong> than Adam (3.75&nbsp;KiB vs. 262.8&nbsp;KiB). When generous RAM (&ge;400&nbsp;KiB) and conventional CPUs/GPUs are available, feedforward MLP+ER remains the strongest, fastest baseline.
   </div>
   <p>
     <strong>Why Did MLP Beat GRU?</strong> In single-step online learning, updating a recurrent network without full sequence unrolling creates a hidden-state distribution mismatch between training (<em>h</em>=0) and streaming inference (<em>h<sub>t</sub></em>). Because our 0.5–2.0&nbsp;s collision-risk targets depend heavily on instantaneous proximity geometry and ego speed, a stateless MLP dodges that mismatch altogether—a lesson that applies well beyond neuromorphic comparisons.
   </p>
   <p>
-    <strong>Limitations.</strong> Four boundaries constrain our conclusions: (1) all measurements are software-only without physical neuromorphic hardware; (2) Stage-0 initialization still relies on offline surrogate-gradient BPTT; (3) MLP (ER) and live unseen <em>Env&nbsp;U</em> have not yet been executed closed-loop inside Gazebo, and Level-2 uses <em>n</em>=3 seeds (limiting paired statistical power); and (4) current perception uses 2D LiDAR plus odometry only, omitting event cameras and IMUs where asynchronous spiking representations may show stronger intrinsic advantages.
+    <strong>Limitations.</strong> Four boundaries constrain our conclusions: (1) all measurements are software-only without physical neuromorphic hardware; (2) Stage-0 initialization still relies on offline surrogate-gradient BPTT; (3) closed-loop Gazebo evaluation uses <em>n</em>=3 matched seeds (~50&nbsp;min/seed, ~2.5&nbsp;h total) and does not yet include MLP (ER), zero-shot <em>Env&nbsp;U</em>, or continuous peak impact force—expanding to <em>n</em>=10 live Gazebo seeds requires ~6 additional hours of real-time simulation; and (4) current perception uses 2D LiDAR plus odometry only, omitting event cameras and IMUs where asynchronous spiking representations may show stronger intrinsic advantages.
   </p>
   <p>
     <strong>Future Work.</strong> Promising next steps include testing genuinely non-Markovian risk tasks (e.g., occluded dynamic intersections over 3–5&nbsp;s horizons with event-based sensing), deploying MLP+ER and zero-shot <em>Env&nbsp;U</em> in closed-loop Gazebo with <em>n</em>&ge;10 seeds, measuring peak impact force and continuous time-to-collision from Gazebo contact wrenches, and benchmarking STILL directly on neuromorphic silicon (Loihi&nbsp;2 or SpiNNaker2) to close the System Track gap.
@@ -826,7 +884,7 @@
   <!-- ==================== SECTION VII ==================== -->
   <h2>VII. Conclusion</h2>
   <p class="noindent">
-    We presented STILL, an audited, reproducible comparative study of spiking local-plasticity networks and conventional gradient-based ANNs for continual learning in adaptive mobile robot navigation. By enforcing exact byte accounting, exposing the replay-ratio confound across a 0&nbsp;B–256&nbsp;KiB phase ladder, testing raw streams without &Delta;LiDAR, and closing the loop inside Gazebo Sim&nbsp;8 with ROS&nbsp;2 Jazzy and Nav2 MPPI, we established precisely when spikes remember better. In memory-free and low-replay regimes reflecting lifelong deployment, zero-backprop local plasticity provides statistically decisive gains in retention, generalization, and calibration without online backpropagation; in high-replay conventional settings, feedforward experience replay remains tough to beat. All code, configs, seeds, scripts, and summaries are openly released at <code>github.com/Akszayan/STILL-snn</code> under the MIT License.
+    We presented STILL, an audited, reproducible comparative study of spiking local-plasticity networks and conventional gradient-based ANNs for continual learning in adaptive mobile robot navigation. By counting Adam's 2&times;<em>W</em> optimizer state alongside replay memory, adding zero-state SGD controls, performing leave-one-out ablations, testing non-Markovian occluded intersections, and closing the loop inside Gazebo Sim&nbsp;8 with ROS&nbsp;2 Jazzy and Nav2 MPPI, we established precisely when spikes remember better: zero-backprop STILL delivers Adam-grade replay adaptation across the 138–203&nbsp;KiB persistent-RAM Pareto frontier at ~70&times; smaller optimizer/plasticity state than Adam (3.75 vs. 262.8&nbsp;KiB), outperforms SGD with &ge;8–64&nbsp;KiB replay, and uniquely retains 100% closed-loop success without replay in Gazebo. Conversely, zero-state SGD outperforms adaptive scaling at 0&nbsp;B replay, and MLP+ER leads on abundant (&ge;400&nbsp;KiB) conventional RAM. All code, configs, seeds, scripts, and summaries are openly released at <code>github.com/Akszayan/STILL-snn</code> under the MIT License.
   </p>
 
   <!-- ==================== REFERENCES ==================== -->
@@ -835,33 +893,34 @@
     <p>[1] R. M. French, "Catastrophic forgetting in connectionist networks," <em>Trends Cogn. Sci.</em>, vol. 3, no. 4, pp. 128–135, 1999.</p>
     <p>[2] M. Xiao, Q. Meng, Z. Zhang, D. He, and Z. Lin, "Online training through time for spiking neural networks," in <em>Proc. NeurIPS</em>, vol. 35, 2022, pp. 20717–20730.</p>
     <p>[3] H. Zheng, Z. Zheng, R. Hu, B. Xiao, Y. Wu, F. Yu, X. Liu, G. Li, and L. Deng, "Temporal dendritic heterogeneity incorporated with spiking neural networks for learning multi-timescale dynamics," <em>Nature Commun.</em>, vol. 15, no. 277, 2024.</p>
-    <p>[4] L. Yan <em>et al.</em>, "Temporal model calibration for spiking neural networks," in <em>Proc. ICML</em>, 2025.</p>
-    <p>[5] J. Yik <em>et al.</em>, "The NeuroBench framework for benchmarking neuromorphic computing algorithms and systems," <em>Nature Commun.</em>, vol. 16, 2025.</p>
+    <p>[4] J. Yan, C. Wang, D. Ma, H. Tang, Q. Zheng, and G. Pan, "Training high performance spiking neural network by temporal model calibration," in <em>Proc. 42nd ICML</em>, PMLR, vol. 267, 2025, pp. 70289–70308.</p>
+    <p>[5] J. Yik, K. Van den Berghe <em>et al.</em>, "The NeuroBench framework for benchmarking neuromorphic computing algorithms and systems," <em>Nature Commun.</em>, vol. 16, no. 1, Art. no. 1545, Feb. 2025, doi: 10.1038/s41467-025-56739-4.</p>
     <p>[6] R. Agarwal, M. Schwarzer, P. S. Castro, A. Courville, and M. G. Bellemare, "Deep reinforcement learning at the edge of the statistical precipice," in <em>Proc. NeurIPS</em>, vol. 34, 2021, pp. 29304–29320.</p>
     <p>[7] P. Buzzega, M. Boschini, A. Porrello, D. Abati, and S. Calderara, "Dark experience for general continual learning: A strong, simple baseline," in <em>Proc. NeurIPS</em>, vol. 33, 2020, pp. 15920–15930.</p>
     <p>[8] A. Chaudhry, M. Ranzato, M. Rohrbach, and M. Elhoseiny, "Efficient lifelong learning with A-GEM," in <em>Proc. ICLR</em>, 2019.</p>
     <p>[9] E. O. Neftci, H. Mostafa, and F. Zenke, "Surrogate gradient learning in spiking neural networks: Bringing the power of gradient-based optimization to spiking neural networks," <em>IEEE Signal Process. Mag.</em>, vol. 36, no. 6, pp. 51–63, Nov. 2019.</p>
     <p>[10] W. Fang, Z. Yu, Y. Chen, T. Masquelier, T. Huang, and Y. Tian, "Incorporating learnable membrane time constant to enhance learning of spiking neural networks," in <em>Proc. IEEE/CVF ICCV</em>, 2021, pp. 2661–2671.</p>
     <p>[11] M. Horowitz, "1.1 Computing's energy problem (and what we can do about it)," in <em>Proc. IEEE ISSCC</em>, 2014, pp. 10–14.</p>
-    <p>[12] A. Hajizada <em>et al.</em>, "Continual learning plasticity for spiking neural networks on neuromorphic hardware (CLP-SNN)," <em>arXiv:2511.01553</em>, 2025.</p>
-    <p>[13] &ldquo;Task-agnostic continual learning in spiking neural networks (TACOS),&rdquo; <em>arXiv preprint arXiv:2409.00021</em>, 2024.</p>
-    <p>[14] X. Dong and Z. He, "Astrocyte-gated metaplasticity for continual spiking learning," <em>Frontiers in Neuroscience</em>, Jan. 2026.</p>
+    <p>[12] E. Hajizada <em>et al.</em>, "Online continual learning on Intel Loihi 2 via a co-designed spiking neural network," <em>arXiv:2511.01553</em>, 2025.</p>
+    <p>[13] N. Soures, P. Helfer, A. R. Daram, T. Pandit, and D. Kudithipudi, "TACOS: Task agnostic continual learning in spiking neural networks," <em>arXiv:2409.00021</em>, 2024.</p>
+    <p>[14] Z. Dong and W. He, "Astrocyte-gated multi-timescale plasticity for online continual learning in deep spiking neural networks," <em>Frontiers in Neuroscience</em>, Jan. 2026.</p>
     <p>[15] S. Macenski, F. Mart&iacute;n, R. White, and J. Gin&eacute;s Clavero, "The Marathon 2: A navigation system," in <em>Proc. IEEE/RSJ IROS</em>, 2020, pp. 2718–2725.</p>
   </div>
 
   <!-- ==================== REPRODUCIBILITY APPENDIX BOX ==================== -->
   <div class="disclosure" style="margin-top: 10pt;">
-    <strong>Artifact &amp; Reproducibility Statement:</strong> All experiments were executed on Ubuntu 24.04.5 LTS (Intel i7-13650HX, RTX 4060 Laptop GPU, ROS&nbsp;2 Jazzy, Gazebo Sim&nbsp;8.15.0, Nav2 1.3.14, PyTorch 2.11.0+cu128, snnTorch 1.0.0) using pure Python nodes with zero custom C++ plugins. Exact pinned dependencies, world/map generators, 15 automated unit tests (15/15 passing), raw JSON summaries, and figure regeneration scripts are openly archived at <code>https://github.com/Akszayan/STILL-snn</code> under the MIT License.
+    <strong>Artifact &amp; Reproducibility Statement:</strong> All experiments were executed on Ubuntu 24.04.5 LTS (Intel i7-13650HX, RTX 4060 Laptop GPU, ROS&nbsp;2 Jazzy, Gazebo Sim&nbsp;8.15.0, Nav2 1.3.14, PyTorch 2.11.0+cu128, snnTorch 1.0.0) using pure Python nodes with zero custom C++ plugins. Exact pinned dependencies, world/map generators, 17 automated unit tests (17/17 passing), raw JSON summaries, and figure regeneration scripts are openly archived at <code>https://github.com/Akszayan/STILL-snn</code> under the MIT License.
   </div>
 
   <h2>Appendix: Quick Reproduction Commands</h2>
-  <p class="noindent" style="font-size: 7.4pt; line-height: 1.32;">
+  <p class="noindent" style="font-size: 7.4pt; line-height: 1.32; text-align: left;">
     1) <em>Unit tests:</em> <code>.venv/bin/pytest -v</code><br>
     2) <em>Worlds &amp; ROS&nbsp;2 build:</em> <code>python scripts/generate_worlds.py</code> &amp;&amp; <code>colcon build --symlink-install</code><br>
     3) <em>14-model CL suite:</em> <code>python still_ml/runners/run_tier1_bench.py --workers 10</code><br>
     4) <em>Phase-boundary suite:</em> <code>python still_ml/runners/run_stress_proof.py --workers 10</code><br>
-    5) <em>Closed-loop Gazebo:</em> <code>./scripts/run_level2_v2_matrix.sh "0 1 2" 45 4</code><br>
-    6) <em>Paper figures:</em> <code>python scripts/generate_publication_figures.py</code>
+    5) <em>Publication-audit suite:</em> <code>python still_ml/runners/run_pub_upgrade.py --workers 10</code><br>
+    6) <em>Closed-loop Gazebo:</em> <code>./scripts/run_level2_v2_matrix.sh "0 1 2" 45 4</code><br>
+    7) <em>All figures (fig1–fig12):</em> <code>python scripts/generate_publication_figures.py &amp;&amp; python scripts/generate_audit_figures.py</code>
   </p>
 
 </div>

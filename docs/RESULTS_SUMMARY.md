@@ -362,3 +362,53 @@ Because `x_t` already contains frame-to-frame closing speed (`ΔLiDAR`), **`MLP_
 - **Sparse supervision (`0 B` replay):** `lp=0.25`: `SNNv2_full 0.786` > `SNNv2_frozen_fc1 0.775` > `MLP 0.760` > `GRU 0.731`; `lp=0.10`: `SNNv2_full 0.791` > `SNNv2_frozen_fc1 0.783` > `MLP 0.780` > `GRU 0.742` *(numeric win; `p_holm=0.29` vs `MLP`)*. At `16 KiB, lp=0.10`: `SNNv2_full 0.811` crushes `GRU 0.780` (`p_holm=7.93e-9`) and closely trails `MLP 0.824` (`p_holm=0.0265`).
 
 *(Reproduce Stress-Proof Suite: `PYTHONPATH= .venv/bin/python still_ml/runners/run_stress_proof.py --ep-dir results/episodes_v2 --seeds 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 --curricula ABCA CBAC ABCBCA --workers 10`)*
+
+---
+
+## 11. Publication-Readiness Audit (`Adam` vs `SGD`, True Persistent RAM, LOO Ablation, Occluded Intersection, Separated Latency)
+*Artifacts:* `results/pub_upgrade_summary.json`, `docs/figures/fig10_total_memory_and_sgd.png`, `docs/figures/fig11_loo_and_occluded.png`, `docs/figures/fig12_separated_latency.png`.
+
+### 11a. Exact Total Persistent Memory Audit (`0 B` Replay — Weights + State + Optimizer/Meta)
+| Model | Weights (B) | Activation/Thr State (B) | Optimizer `m+v` (B) | Plasticity Meta (B) | **True Total Persistent (B)** |
+|---|---:|---:|---:|---:|---:|
+| **`STILL` (`OTTT+Meta+AGMP`)** | `135,748` | `2,288` | **`0`** | **`3,840`** | **`141,876` (`138.6 KiB`)** |
+| `MLP (SGD)` | `134,528` | `0` | `0` | `0` | `134,528` (`131.4 KiB`) |
+| `GRU (SGD)` | `128,912` | `256` | `0` | `0` | `129,168` (`126.1 KiB`) |
+| `TCN (Adam)` | `117,392` | `1,520` | `234,784` | `0` | `353,696` (`345.4 KiB`) |
+| `GRU (Adam)` | `128,912` | `256` | `257,824` | `0` | `386,992` (`377.9 KiB`) |
+| `MLP (Adam)` | `134,528` | `0` | **`269,056`** | `0` | **`403,584` (`394.1 KiB`)** |
+
+*Key correction:* Earlier `total_bytes` reporting omitted Adam's FP32 `m + v = 2×W` buffers. `STILL`'s entire persistent plasticity state (`1,376 B` traces + `1,216 B` RMS + `1,216 B` metaplasticity + `32 B` AGMP gate = `3,840 B`) is **`~70×` smaller than Adam's `269,056 B`**.
+
+### 11b. Fine-Grained Replay Crossover (`0 B → 64 KiB`, `Adam` vs `SGD` vs `STILL`, `n=45` runs/pt)
+- **`0 B` replay:** `MLP (SGD, 0.794)` & `GRU (SGD, 0.766)` beat both `STILL (0.713–0.724)` and `Adam (0.687 / 0.667)` (`p_holm=2.56e-12` vs `STILL_full`). Adaptive per-neuron scaling (Adam or local RMS) destabilizes `0 B` continual updates!
+- **`8–64 KiB` replay (`~150–206 KiB` true persistent RAM for `STILL`):** `SGD` flatlines (`MLP_SGD 0.805–0.812`, `GRU_SGD 0.782–0.787`), while **`STILL` surges to `0.815 (8K) → 0.829 (12K) → 0.833 (16K) → 0.852 (32K) → 0.860 (48K) → 0.859 (64K)`**, crushing `MLP_SGD` (`+0.032` at `32K`, `p_holm=3.11e-6`; `+0.037` at `64K`, `p_holm=1.56e-9`) and `GRU_SGD` (`+0.035` to `+0.062`, `p_holm ≤ 2.96e-4`) — while statistically tying `MLP (Adam)` (`p_holm=1.00` at `8K–32K`) using **`~258 KiB` less persistent RAM**.
+
+### 11c. Leave-One-Out `STILL` Ablation (`n=45` runs/pt, `p_holm` vs `Full`)
+| Variant Removed / Added | `0 B` IQM (`Δ` / `p_holm`) | `16 KiB` IQM (`Δ` / `p_holm`) | Causal Role |
+|---|---|---|---|
+| **`Full STILL`** | `0.713` (ref) | `0.833` (ref) | Baseline |
+| `− Local RMS` (`1.2 KiB`) | `0.746` (`+0.0456` / **`4.52e-8`**) | `0.782` (`−0.0417` / **`2.39e-12`**) | **Double-edged:** hurts `0 B`, drives `16K` leap |
+| `− AGMP Gate` (`32 B`) | `0.687` (`−0.0242` / **`7.76e-9`**) | `0.833` (`+0.0007` / `1.00`) | **Essential at `0 B` replay** |
+| `− Plastic fc1` | `0.724` (`+0.0102` / **`2.34e-3`**) | `0.803` (`−0.0204` / **`1.91e-3`**) | Stability–plasticity switch |
+| `+ kWTA (0.35)` | `0.716` (`+0.0015` / `1.00`) | `0.809` (`−0.0245` / **`1.03e-11`**) | Hurts with replay; neutral overall at `0 B` |
+| `− Metaplasticity` (`1.2 KiB`) | `0.715` (`+0.0022` / `1.00`) | `0.834` (`+0.0005` / `1.00`) | Neutral on top of AGMP + RMS |
+| `− Trace λ` (`λ = 0`) | `0.714` (`+0.0012` / `1.00`) | `0.834` (`+0.0014` / `1.00`) | Neutral on Markovian LiDAR |
+| `− TMC Init` | `0.713` (`−0.0002` / `1.00`) | `0.831` (`−0.0003` / `1.00`) | Neutral on AUROC |
+
+### 11d. Synthetic Non-Markovian Occluded Dynamic Intersection (`40`-dim, `n=30` runs/pt)
+*Joint bounds (`X1231`, `n=15`):* `MLP_Joint 0.923`, `STILL_Joint 0.923`, `GRU_Joint 0.908`.  
+- **`0 B`:** `STILL (frz1)` **`0.850`** / `STILL (full)` **`0.845`** vs `MLP (Adam)` `0.815` (`+0.026, p_holm=0.105`) vs `TCN` `0.786` (`p_holm=7.64e-4`) vs `GRU` `0.755` (`p_holm=3.35e-8`).
+- **`16 KiB`:** `MLP 0.875` · `STILL (frz1) 0.864` · `STILL (full) 0.852` (`p_holm=0.059` vs `MLP`, `+0.027` vs `GRU 4.53e-3`, `+0.067` vs `TCN 2.98e-4`).
+- **`64 KiB`:** `MLP 0.890` · `STILL (full) 0.888` (`p_holm=0.477` tie!) · `GRU 0.850` (`p_holm=2.70e-6`) · `TCN 0.834` (`p_holm=1.49e-7`).
+
+### 11e. Separated Inference vs. Online-Update Latency (`16 KiB` Replay, Peak RSS `608.7 MiB`)
+| Architecture | CPU `infer` p50/p99 | CPU `update` p50/p99 | CUDA `infer` p50 | CUDA `update` p50 | Persistent RAM |
+|---|---:|---:|---:|---:|---:|
+| `MLP (SGD)` | `0.027 / 0.033 ms` | `0.543 / 0.577 ms` | `0.072 ms` | `1.215 ms` | `150,628 B` |
+| `MLP (Adam)` | `0.027 / 0.030 ms` | `0.706 / 0.803 ms` | `0.074 ms` | `1.329 ms` | `419,684 B` |
+| `GRU (Adam)` | `0.065 / 0.070 ms` | `1.119 / 1.308 ms` | `0.139 ms` | `1.793 ms` | `403,092 B` |
+| `TCN (Adam)` | `0.113 / 0.125 ms` | `1.474 / 1.737 ms` | `0.174 ms` | `1.470 ms` | `369,796 B` |
+| **`STILL`** | `0.442 / 0.489 ms` | `2.306 / 2.483 ms` | `0.991 ms` | `4.265 ms` | **`157,976 B`** |
+
+*(Reproduce: `PYTHONPATH= .venv/bin/python still_ml/runners/run_pub_upgrade.py --seeds 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 --workers 10`)*

@@ -131,7 +131,7 @@ class OnlineGRUAgent:
     def reset_stream_state(self) -> None:
         self.h_stream = None
 
-    def total_memory_bytes(self) -> dict[str, int]:
+    def total_memory_bytes(self, include_optimizer: bool = False) -> dict[str, int]:
         weights = self.model.param_bytes()
         state = self.model.state_bytes(1)
         replay = self.replay.allocated_bytes if self.replay is not None else 0
@@ -139,12 +139,15 @@ class OnlineGRUAgent:
             t.numel() * t.element_size() for t in self._anchor.values()
         )
         gate_meta = 32 if self.gate is not None else 0  # scalars
-        total = weights + state + replay + ewc_meta + gate_meta
+        opt_bytes = 2 * weights if isinstance(self.optimizer, torch.optim.Adam) else 0
+        total = weights + state + replay + ewc_meta + gate_meta + (opt_bytes if include_optimizer else 0)
         return {
             "weights_bytes": weights,
             "state_bytes": state,
             "replay_bytes": replay,
             "metadata_bytes": ewc_meta + gate_meta,
+            "optimizer_bytes": opt_bytes,
+            "total_persistent_bytes": weights + state + replay + ewc_meta + gate_meta + opt_bytes,
             "total_bytes": total,
         }
 

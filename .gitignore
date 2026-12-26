@@ -18,6 +18,7 @@ results/episodes_v2/
 results/checkpoints/
 results/checkpoints_v2/
 results/_stress_cache/
+results/_pub_upgrade_cache/
 *.pt
 *.pth
 *.npz

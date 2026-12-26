@@ -201,11 +201,15 @@ class OnlineANNCLAgent:
         derpp_beta: float = 0.5,
         pos_weight: float = 1.5,
         seed: int = 0,
+        optimizer_name: str = "adam",
     ) -> None:
         if mode not in self.VALID_MODES:
             raise ValueError(f"Unknown mode '{mode}'. Valid: {self.VALID_MODES}")
+        if optimizer_name not in ("adam", "sgd"):
+            raise ValueError(f"Unknown optimizer_name '{optimizer_name}'. Valid: ('adam', 'sgd')")
         self.model = model.to(device)
         self.mode = mode
+        self.optimizer_name = optimizer_name
         self.device = torch.device(device)
         self.replay_batch_size = int(replay_batch_size)
         self.derpp_alpha = float(derpp_alpha)
@@ -213,11 +217,17 @@ class OnlineANNCLAgent:
         self.criterion = nn.BCEWithLogitsLoss(
             pos_weight=torch.full((model.output_dim,), float(pos_weight), device=self.device)
         )
-        self.optimizer = torch.optim.Adam(self.model.parameters(), lr=float(lr))
+        if optimizer_name == "adam":
+            self.optimizer = torch.optim.Adam(self.model.parameters(), lr=float(lr))
+        else:
+            self.optimizer = torch.optim.SGD(self.model.parameters(), lr=float(lr))
         self.stream_state = None
         self._step = 0
 
-        if mode == "derpp":
+        if replay_max_bytes <= 0:
+            self.replay_derpp = None
+            self.replay_std = None
+        elif mode == "derpp":
             self.replay_derpp = ByteTrackedLogitReplayBuffer(replay_max_bytes, model.input_dim, model.output_dim, seed=seed)
             self.replay_std = None
         else:
@@ -227,16 +237,32 @@ class OnlineANNCLAgent:
     def reset_stream_state(self) -> None:
         self.stream_state = None
 
-    def total_memory_bytes(self) -> dict[str, int]:
+    def optimizer_state_bytes(self) -> int:
+        """Persistent FP32 optimizer state bytes (Adam m+v = 2 * param_bytes; SGD = 0)."""
+        if self.optimizer_name == "adam":
+            return 2 * self.model.param_bytes()
+        return 0
+
+    def total_memory_bytes(self, include_optimizer: bool = False) -> dict[str, int]:
+        """Exact byte breakdown. Set include_optimizer=True for true persistent RAM."""
         weights = self.model.param_bytes()
         state = self.model.state_bytes(1)
-        replay = self.replay_derpp.allocated_bytes if self.replay_derpp is not None else self.replay_std.allocated_bytes
+        if self.replay_derpp is not None:
+            replay = self.replay_derpp.allocated_bytes
+        elif self.replay_std is not None:
+            replay = self.replay_std.allocated_bytes
+        else:
+            replay = 0
+        opt_bytes = self.optimizer_state_bytes()
+        total = weights + state + replay + (opt_bytes if include_optimizer else 0)
         return {
             "weights_bytes": weights,
             "state_bytes": state,
             "replay_bytes": replay,
             "metadata_bytes": 0,
-            "total_bytes": weights + state + replay,
+            "optimizer_bytes": opt_bytes,
+            "total_persistent_bytes": weights + state + replay + opt_bytes,
+            "total_bytes": total,
         }
 
     @torch.no_grad()
@@ -266,7 +292,7 @@ class OnlineANNCLAgent:
         if self.mode == "agem":
             # Compute reference gradient on episodic memory first
             g_ref = None
-            if len(self.replay_std) >= 4:
+            if self.replay_std is not None and len(self.replay_std) >= 4:
                 bx, by = self.replay_std.sample(min(self.replay_batch_size, len(self.replay_std)))
                 bxt = torch.as_tensor(bx, dtype=torch.float32, device=self.device)
                 byt = torch.as_tensor(by, dtype=torch.float32, device=self.device)
@@ -283,12 +309,13 @@ class OnlineANNCLAgent:
                 _write_grads(params, g_proj)
             torch.nn.utils.clip_grad_norm_(params, 2.0)
             self.optimizer.step()
-            self.replay_std.add(x_past, y_past, step=self._step)
+            if self.replay_std is not None:
+                self.replay_std.add(x_past, y_past, step=self._step)
             return float(loss_live.detach().item())
 
         total_loss = loss_live
         if self.mode == "derpp":
-            if len(self.replay_derpp) >= 4:
+            if self.replay_derpp is not None and len(self.replay_derpp) >= 4:
                 k = min(self.replay_batch_size, len(self.replay_derpp))
                 bx1, _, bz1 = self.replay_derpp.sample(k)
                 bx2, by2, _ = self.replay_derpp.sample(k)
@@ -297,13 +324,15 @@ class OnlineANNCLAgent:
                 l_bce, _ = self.model(torch.as_tensor(bx2, dtype=torch.float32, device=self.device), None)
                 l_rep = self.criterion(l_bce, torch.as_tensor(by2, dtype=torch.float32, device=self.device))
                 total_loss = loss_live + self.derpp_alpha * l_mse + self.derpp_beta * l_rep
-            self.replay_derpp.add(x_past, y_past, logits_live.detach().squeeze(0).cpu().numpy(), step=self._step)
+            if self.replay_derpp is not None:
+                self.replay_derpp.add(x_past, y_past, logits_live.detach().squeeze(0).cpu().numpy(), step=self._step)
         else:
-            if len(self.replay_std) >= 4:
+            if self.replay_std is not None and len(self.replay_std) >= 4:
                 bx, by = self.replay_std.sample(min(self.replay_batch_size, len(self.replay_std)))
                 logits_rep, _ = self.model(torch.as_tensor(bx, dtype=torch.float32, device=self.device), None)
                 total_loss = 0.5 * loss_live + 0.5 * self.criterion(logits_rep, torch.as_tensor(by, dtype=torch.float32, device=self.device))
-            self.replay_std.add(x_past, y_past, step=self._step)
+            if self.replay_std is not None:
+                self.replay_std.add(x_past, y_past, step=self._step)
 
         self.optimizer.zero_grad()
         total_loss.backward()
