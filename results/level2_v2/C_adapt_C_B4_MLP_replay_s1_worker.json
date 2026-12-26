@@ -1,0 +1,26 @@
+{
+  "variant": "B4_MLP_replay",
+  "seed": 1,
+  "memory_bytes": {
+    "weights_bytes": 134528,
+    "state_bytes": 0,
+    "replay_bytes": 256220,
+    "metadata_bytes": 0,
+    "optimizer_bytes": 269056,
+    "total_persistent_bytes": 659804,
+    "total_bytes": 390748
+  },
+  "num_predictions": 1107,
+  "num_adaptations": 1086,
+  "predict_latency_ms": {
+    "p50": 0.32490100056747906,
+    "p95": 0.4474239995033713,
+    "p99": 0.5120422394247728
+  },
+  "adapt_latency_ms": {
+    "p50": 1.8257834999531042,
+    "p99": 3.4280728494195567
+  },
+  "mean_novelty_gain": 1.0,
+  "mean_sparsity": 0.0
+}

@@ -25,6 +25,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from still_ml.ann import GRURiskPredictor, OnlineGRUAgent
+from still_ml.ann.baselines import MLPRiskPredictor, OnlineANNCLAgent
 from still_ml.runners.run_level1_ann import load_env_splits, train_offline_init
 from still_ml.runners.run_level1_compare import train_offline_init_snn
 from still_ml.snn import (
@@ -62,6 +63,22 @@ def build_agent(
     torch.set_num_threads(1)
     torch.manual_seed(seed)
     np.random.seed(seed)
+
+    if variant in ("B4_MLP_replay", "B3_MLP_sgd"):
+        model = MLPRiskPredictor(x_dim, 160, 108, y_dim)
+        train_offline_init(model, splits["A"]["x_train"], splits["A"]["y_train"],
+                           init_epochs, 2e-3, 32, pos_weight, "cpu", seed)
+        if variant == "B3_MLP_sgd":
+            return OnlineANNCLAgent(
+                model, mode="online_replay", device="cpu", lr=8e-3,
+                replay_max_bytes=0, pos_weight=pos_weight, seed=seed, optimizer_name="sgd",
+            ), x_dim, y_dim
+        mem0 = model.param_bytes() + model.state_bytes(1)
+        rep_b = max(4096, total_byte_budget - mem0)
+        return OnlineANNCLAgent(
+            model, mode="online_replay", device="cpu", lr=1.5e-3,
+            replay_max_bytes=rep_b, pos_weight=pos_weight, seed=seed, optimizer_name="adam",
+        ), x_dim, y_dim
 
     if variant in ("B3_GRU_no_replay", "B4_GRU_replay", "B2_GRU_frozen", "B4g_GRU_gated", "GRU_rep_1M"):
         model = GRURiskPredictor(x_dim, 64, 64, y_dim)
@@ -153,18 +170,19 @@ def main() -> int:
         for attr in ("a_in", "a_h1", "a_h2", "nu_out", "nu_h2", "nu_h1", "_rms_out", "_rms_h2", "_rms_h1"):
             if hasattr(agent, attr) and attr in ck:
                 getattr(agent, attr).copy_(ck[attr])
-        if agent.replay is not None and ck.get("replay_size", 0) > 0:
+        rep_src = getattr(agent, "replay", None) or getattr(agent, "replay_std", None)
+        if rep_src is not None and ck.get("replay_size", 0) > 0:
             n_rep = int(ck["replay_size"])
-            agent.replay._x[:n_rep] = ck["replay_x"][:n_rep]
-            agent.replay._y[:n_rep] = ck["replay_y"][:n_rep]
-            agent.replay._size = n_rep
-            agent.replay._seen = int(ck.get("replay_seen", n_rep))
+            rep_src._x[:n_rep] = ck["replay_x"][:n_rep]
+            rep_src._y[:n_rep] = ck["replay_y"][:n_rep]
+            rep_src._size = n_rep
+            rep_src._seen = int(ck.get("replay_seen", n_rep))
         if hasattr(agent, "optimizer") and "optimizer" in ck:
             try:
                 agent.optimizer.load_state_dict(ck["optimizer"])
             except Exception:
                 pass
-        print(f"[worker:{args.variant}] Loaded checkpoint {args.load_ckpt} (replay={len(agent.replay) if agent.replay else 0})", flush=True)
+        print(f"[worker:{args.variant}] Loaded checkpoint {args.load_ckpt} (replay={len(rep_src) if rep_src else 0})", flush=True)
     if args.freeze:
         print(f"[worker:{args.variant}] Online adaptation FROZEN (retention probe mode).", flush=True)
     mem = agent.total_memory_bytes()
@@ -259,12 +277,13 @@ def main() -> int:
             for attr in ("a_in", "a_h1", "a_h2", "nu_out", "nu_h2", "nu_h1", "_rms_out", "_rms_h2", "_rms_h1"):
                 if hasattr(agent, attr):
                     payload[attr] = getattr(agent, attr).detach().cpu()
-            if agent.replay is not None:
-                n_rep = len(agent.replay)
+            rep_src = getattr(agent, "replay", None) or getattr(agent, "replay_std", None)
+            if rep_src is not None:
+                n_rep = len(rep_src)
                 payload["replay_size"] = n_rep
-                payload["replay_seen"] = int(agent.replay._seen)
-                payload["replay_x"] = agent.replay._x[:n_rep].copy()
-                payload["replay_y"] = agent.replay._y[:n_rep].copy()
+                payload["replay_seen"] = int(rep_src._seen)
+                payload["replay_x"] = rep_src._x[:n_rep].copy()
+                payload["replay_y"] = rep_src._y[:n_rep].copy()
             if hasattr(agent, "optimizer"):
                 payload["optimizer"] = agent.optimizer.state_dict()
             torch.save(payload, cp)
