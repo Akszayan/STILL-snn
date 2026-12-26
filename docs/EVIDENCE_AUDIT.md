@@ -31,17 +31,17 @@ This document provides complete traceability between every claim, table, and fig
 | **Fig. 4** (0 B vs Adam) | `fig3_zero_replay_proof.png` / `scripts/generate_publication_figures.py` | `results/stress_proof_summary.json` + `seed_clustered_audit_stats.json` |
 | **Fig. 5** (True Persistent RAM & SGD) | `fig10_total_memory_and_sgd.png` / `scripts/generate_audit_figures.py` | `results/pub_upgrade_summary.json` + `seed_clustered_audit_stats.json` |
 | **Fig. 6** (Weight Drift & Update Norms) | `fig13_optimizer_drift.png` / `scripts/generate_drift_figure.py` | `results/optimizer_drift_summary.json` |
-| **Fig. 7** (All 14 Models) | `fig4_comprehensive_cl_ranking.png` / `scripts/generate_publication_figures.py` | `results/tier1_bench_summary.json` |
+| **Fig. 7** (All 14 Models) | `fig4_comprehensive_cl_ranking.png` / `scripts/generate_publication_figures.py` | `results/tier1_bench_summary_n15.json` |
 | **Fig. 8** (Component Ablation) | `fig8_component_ablation.png` / `scripts/generate_paper_extras.py` | `results/level1_v2_summary.json` |
 | **Fig. 9** (kWTA & Sparse Labels) | `fig5_sparsity_and_supervision.png` / `scripts/generate_publication_figures.py` | `results/stress_proof_summary.json` + `seed_clustered_audit_stats.json` |
 | **Fig. 10** (LOO Ablation & Occluded) | `fig11_loo_and_occluded.png` / `scripts/generate_audit_figures.py` | `results/pub_upgrade_summary.json` + `seed_clustered_audit_stats.json` |
 | **Fig. 11** (Closed-Loop Gazebo, 7 ctrls) | `fig6_closed_loop_gazebo.png` / `scripts/update_fig6_all7.py` | `results/level2_all7_summary.json` + `seed_clustered_audit_stats.json` |
-| **Fig. 12** (Reliability Diagram) | `fig7_calibration_reliability.png` / `scripts/generate_publication_figures.py` | `results/tier1_bench_summary.json` |
+| **Fig. 12** (Reliability Diagram) | `fig7_calibration_reliability.png` / `scripts/generate_publication_figures.py` | `results/tier1_bench_summary_n15.json` |
 | **Fig. 13** (Separated CPU/CUDA Latency) | `fig12_separated_latency.png` / `scripts/generate_audit_figures.py` | `results/pub_upgrade_summary.json` |
 | **Table I** (Related Work) | Literature audit (verified DOIs/arXiv) | Primary papers `[2]–[14]` |
 | **Table II** (Memory Breakdown) | `tests/test_pub_audit.py` + `run_pub_upgrade.py` | `results/pub_upgrade_summary.json` |
 | **Table III** (Phase Boundary) | `scripts/recompute_seed_clustered_stats.py` | `results/stress_proof_summary.json` + `seed_clustered_audit_stats.json` |
-| **Table IV** (14-Model Legacy `n=45`*) | `run_tier1_bench.py` *(per-seed cache NOT archived)* | `results/tier1_bench_summary.json` |
+| **Table IV** (14-Model Exact `n=15`) | `still_ml/runners/run_tier1_bench.py` (`results/_tier1_cache/`) | `results/tier1_bench_summary_n15.json` *(original `tier1_bench_summary.json` preserved untouched)* |
 | **Table V** (Closed-Loop Gazebo) | `scripts/compute_final_audit_stats.py` + `recompute_seed_clustered_stats.py` | `results/level2_all7_summary.json` + `seed_clustered_audit_stats.json` |
 | **Table VI** (NeuroBench + Latency) | `run_tier1_bench.py` + `run_pub_upgrade.py` | `results/tier1_bench_summary.json` + `pub_upgrade_summary.json` |
 

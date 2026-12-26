@@ -62,21 +62,38 @@ def fig10_total_memory_and_sgd() -> None:
     ax1.legend(fontsize=7.3, loc="lower right", framealpha=0.95)
 
     # Panel B: TRUE Total Persistent RAM (weights + state + optimizer/meta + replay)
+    all_pts = []
     for k, col, mk, ls, lbl in series:
         base_b = mem0[k].get("total_persistent_bytes", mem0[k]["total_bytes"])
         xs_kib = [(base_b + b) / 1024.0 for b in ladder]
         ys = [xa[f"{k}|{b}"]["iqm"] for b in ladder]
-        ax2.plot(xs_kib, ys, color=col, marker=mk, ms=4.3, lw=2.1, ls=ls, label=lbl, zorder=4)
-    ax2.axvspan(125, 210, color="#FEE2E2", alpha=0.45, zorder=0)
-    ax2.text(167, 0.886, "STILL Pareto\nFrontier\n(138–203 KiB)", ha="center", va="top",
-             fontsize=7.0, fontweight="bold", color="#7F1D1D")
+        ax2.plot(xs_kib, ys, color=col, marker=mk, ms=4.1, lw=1.9, ls=ls, label=lbl, zorder=4)
+        for b, xk, yv in zip(ladder, xs_kib, ys):
+            if b != 1024:
+                all_pts.append((xk, yv, k))
+    # Exact non-dominated Pareto frontier (min total RAM, max AUROC IQM)
+    all_pts.sort(key=lambda t: (t[0], -t[1]))
+    fx, fy = [], []
+    best_y = -1.0
+    for xk, yv, _ in all_pts:
+        if yv > best_y:
+            fx.append(xk); fy.append(yv); best_y = yv
+    ax2.step(fx, fy, where="post", color="#0F172A", lw=1.6, ls=":", zorder=5, label="Exact Pareto frontier")
+    ax2.axvspan(125, 144.5, color="#DCFCE7", alpha=0.38, zorder=0)
+    ax2.axvspan(144.5, 206, color="#FEE2E2", alpha=0.42, zorder=0)
+    ax2.text(134.5, 0.891, "SGD\n126–143K", ha="center", va="top",
+             fontsize=6.0, fontweight="bold", color="#14532D")
+    ax2.text(175.0, 0.891, "STILL\n147–187K", ha="center", va="top",
+             fontsize=6.2, fontweight="bold", color="#7F1D1D")
+    ax2.text(442.0, 0.891, "MLP Adam\n≥442K", ha="center", va="top",
+             fontsize=6.0, fontweight="bold", color="#166534")
     ax2.set_xlim(115, 475)
-    ax2.set_ylim(0.65, 0.896)
+    ax2.set_ylim(0.65, 0.900)
     ax2.set_xlabel("TRUE Total Persistent RAM (KiB: Weights + State + Opt/Meta + Replay)")
     ax2.set_ylabel("Aggregate AUROC IQM (↑, n=15 seeds clustered)")
-    ax2.set_title("B. AUROC vs. True Total Persistent Memory (Incl. Adam m+v)")
+    ax2.set_title("B. Exact Pareto Frontier Over True Persistent RAM (Incl. SGD & Adam m+v)")
     ax2.grid(True, alpha=0.35)
-    ax2.legend(fontsize=7.3, loc="lower right", framealpha=0.95)
+    ax2.legend(fontsize=6.8, loc="lower right", framealpha=0.95)
 
     fig.suptitle("Persistent-Memory Audit — Accounting for Adam's 2×W Optimizer State & Zero-State SGD Controls",
                  fontsize=11.4, fontweight="bold", y=0.99)

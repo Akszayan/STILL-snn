@@ -350,7 +350,10 @@ def fig3_zero_replay_proof() -> None:
 
 
 def fig4_comprehensive_cl_ranking() -> None:
-    d = json.load(open(RESULTS / "tier1_bench_summary.json"))["rliable"]
+    t1_path = RESULTS / "tier1_bench_summary_n15.json"
+    if not t1_path.exists():
+        t1_path = RESULTS / "tier1_bench_summary.json"
+    d = json.load(open(t1_path))["rliable"]
     color_map = {
         "SNNv2_Joint": PAL["joint_snn"],
         "GRU_Joint": PAL["joint_gru"],
@@ -527,7 +530,10 @@ def fig6_closed_loop_gazebo() -> None:
 
 
 def fig7_calibration_reliability() -> None:
-    rel = json.load(open(RESULTS / "tier1_bench_summary.json"))["reliability"]
+    t1_path = RESULTS / "tier1_bench_summary_n15.json"
+    if not t1_path.exists():
+        t1_path = RESULTS / "tier1_bench_summary.json"
+    rel = json.load(open(t1_path))["reliability"]
     show = [
         ("SNNv1_rep_256k", PAL["still_dense"], "--", "STILL-DenseTrace"),
         ("SNNv2_full_256k", PAL["still_full"], "-", "STILL (OTTT+Meta+AGMP)"),

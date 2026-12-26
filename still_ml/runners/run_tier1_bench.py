@@ -326,6 +326,7 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=max(1, min(10, (os.cpu_count() or 4) - 2)))
     parser.add_argument("--init-epochs", type=int, default=14)
     parser.add_argument("--pos-weight", type=float, default=1.5)
+    parser.add_argument("--out", default=str(REPO_ROOT / "results" / "tier1_bench_summary_n15.json"))
     args = parser.parse_args()
 
     splits = load_env_splits(pathlib.Path(args.ep_dir), ["A", "B", "C", "U"])
@@ -344,13 +345,17 @@ def main() -> int:
     summary: dict = {
         "seeds": args.seeds,
         "system_track": "not reported (software-only, no physical neuromorphic hardware measured)",
+        "statistical_unit": f"n={len(args.seeds)} independent seeds (curricula clustered per seed before paired Wilcoxon)",
         "curricula": {},
         "rliable": {},
-        "wilcoxon_raw": {},
-        "wilcoxon_holm": {},
+        "wilcoxon_raw_n15": {},
+        "wilcoxon_holm_n15": {},
+        "wilcoxon_ci95_n15": {},
         "neurobench": {},
         "reliability": {},
     }
+    cache_dir = REPO_ROOT / "results" / "_tier1_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
     all_auroc_strata: dict[str, dict[str, list[float]]] = {m: {} for m in model_order}
     all_brier_strata: dict[str, dict[str, list[float]]] = {m: {} for m in model_order}
     t0 = time.monotonic()
@@ -359,19 +364,30 @@ def main() -> int:
         print(f"\n================ TIER-1 {cname} ({len(args.seeds)} seeds, {args.workers} workers) ================", flush=True)
         jobs = [(cname, stages, probe_envs, splits, sd, args.init_epochs, args.pos_weight, (cname == "ABCA" and sd == args.seeds[0])) for sd in args.seeds]
         by_seed = {}
-        with ProcessPoolExecutor(max_workers=min(args.workers, len(jobs))) as ex:
-            futs = {ex.submit(_run_seed_job, j): j[4] for j in jobs}
-            done = 0
-            for fut in as_completed(futs):
-                sd_id, res_map, pk = fut.result()
-                by_seed[sd_id] = res_map
-                if pk:
-                    for mn, (yt, yp) in pk.items():
-                        summary["reliability"][mn] = _reliability_bins(yt, yp, n_bins=10)
-                        summary["reliability"][mn]["ece"] = float(expected_calibration_error(yt, yp))
-                done += 1
-                if done in (1, len(jobs) // 2, len(jobs)) or done % 5 == 0:
-                    print(f"  [{cname} {done}/{len(jobs)} | elapsed {time.monotonic() - t0:.1f}s]", flush=True)
+        pending = []
+        for j in jobs:
+            cfp = cache_dir / f"{cname}_s{j[4]}.json"
+            if cfp.exists() and not j[7]:
+                by_seed[j[4]] = json.loads(cfp.read_text())
+            else:
+                pending.append(j)
+        if by_seed:
+            print(f"  [loaded {len(by_seed)} cached seeds for {cname}]", flush=True)
+        if pending:
+            with ProcessPoolExecutor(max_workers=min(args.workers, len(pending))) as ex:
+                futs = {ex.submit(_run_seed_job, j): j[4] for j in pending}
+                done = len(by_seed)
+                for fut in as_completed(futs):
+                    sd_id, res_map, pk = fut.result()
+                    by_seed[sd_id] = res_map
+                    (cache_dir / f"{cname}_s{sd_id}.json").write_text(json.dumps(res_map))
+                    if pk:
+                        for mn, (yt, yp) in pk.items():
+                            summary["reliability"][mn] = _reliability_bins(yt, yp, n_bins=10)
+                            summary["reliability"][mn]["ece"] = float(expected_calibration_error(yt, yp))
+                    done += 1
+                    if done in (1, len(jobs) // 2, len(jobs)) or done % 5 == 0:
+                        print(f"  [{cname} {done}/{len(jobs)} | elapsed {time.monotonic() - t0:.1f}s]", flush=True)
 
         summary["curricula"][cname] = {}
         print(f"\n{'Model':18s} {'Params':>7s} {'Bytes':>9s} {'AUROC':>12s} {'AUPRC':>6s} {'Brier':>7s} {'ECE':>6s} {'U-AUR':>6s} {'SpkSp':>6s}")
@@ -412,7 +428,8 @@ def main() -> int:
         }
         print(f"{m:18s} {ap:6.3f} [{al:5.3f}, {ah:5.3f}]   {bp:7.4f} [{bl:6.4f}, {bh:6.4f}]")
 
-    # Holm-Bonferroni corrected paired Wilcoxon tests on pooled 45 matched (curriculum, seed) pairs
+    # Exact seed-clustered paired Wilcoxon tests (n=15 independent seeds; curricula averaged per seed!)
+    from scipy.stats import t as student_t
     cmp_pairs = [
         ("SNNv2_full_256k", "GRU_DERpp_256k"),
         ("SNNv2_full_256k", "GRU_AGEM_256k"),
@@ -424,26 +441,34 @@ def main() -> int:
         ("SNNv2_full_256k", "SNNv1_rep_256k"),
         ("SNNv2_fc1_256k", "SNNv2_DERpp_256k"),
     ]
+    n_sd = len(args.seeds)
+    tcrit = float(student_t.ppf(0.975, df=max(n_sd - 1, 1)))
     raw_p_au, raw_p_br = {}, {}
-    diffs_au, diffs_br = {}, {}
+    diffs_au, diffs_br, ci95_au, ci95_br = {}, {}, {}, {}
     for a, b in cmp_pairs:
-        va = np.concatenate([all_auroc_strata[a][c] for c in curricula])
-        vb = np.concatenate([all_auroc_strata[b][c] for c in curricula])
-        ba = np.concatenate([all_brier_strata[a][c] for c in curricula])
-        bb = np.concatenate([all_brier_strata[b][c] for c in curricula])
+        va = np.mean([all_auroc_strata[a][c] for c in curricula], axis=0)
+        vb = np.mean([all_auroc_strata[b][c] for c in curricula], axis=0)
+        ba = np.mean([all_brier_strata[a][c] for c in curricula], axis=0)
+        bb = np.mean([all_brier_strata[b][c] for c in curricula], axis=0)
+        da, db = va - vb, ba - bb
         k = f"{a}_vs_{b}"
-        diffs_au[k] = float((va - vb).mean())
-        diffs_br[k] = float((ba - bb).mean())
-        raw_p_au[k] = float(wilcoxon(va, vb).pvalue) if not np.allclose(va - vb, 0) else 1.0
-        raw_p_br[k] = float(wilcoxon(ba, bb).pvalue) if not np.allclose(ba - bb, 0) else 1.0
+        diffs_au[k] = float(da.mean())
+        diffs_br[k] = float(db.mean())
+        se_a = float(da.std(ddof=1) / np.sqrt(n_sd)) if n_sd > 1 else 0.0
+        se_b = float(db.std(ddof=1) / np.sqrt(n_sd)) if n_sd > 1 else 0.0
+        ci95_au[k] = [float(da.mean() - tcrit * se_a), float(da.mean() + tcrit * se_a)]
+        ci95_br[k] = [float(db.mean() - tcrit * se_b), float(db.mean() + tcrit * se_b)]
+        raw_p_au[k] = float(wilcoxon(da, alternative="two-sided", method="exact").pvalue) if not np.allclose(da, 0) else 1.0
+        raw_p_br[k] = float(wilcoxon(db, alternative="two-sided", method="exact").pvalue) if not np.allclose(db, 0) else 1.0
     holm_au = holm_bonferroni(raw_p_au)
     holm_br = holm_bonferroni(raw_p_br)
-    summary["wilcoxon_raw"] = {"auroc": raw_p_au, "brier": raw_p_br, "diff_auroc": diffs_au, "diff_brier": diffs_br}
-    summary["wilcoxon_holm"] = {"auroc": holm_au, "brier": holm_br}
+    summary["wilcoxon_raw_n15"] = {"auroc": raw_p_au, "brier": raw_p_br, "diff_auroc": diffs_au, "diff_brier": diffs_br}
+    summary["wilcoxon_holm_n15"] = {"auroc": holm_au, "brier": holm_br}
+    summary["wilcoxon_ci95_n15"] = {"auroc": ci95_au, "brier": ci95_br}
 
-    print("\n=== Paired Wilcoxon (n=45 matched runs) + Holm-Bonferroni Correction ===")
+    print(f"\n=== Exact Seed-Clustered Paired Wilcoxon (n={n_sd} independent seeds) + Holm-Bonferroni ===")
     for k in raw_p_au:
-        print(f"  {k:36s} | dAU={diffs_au[k]:+.4f} p_holm={holm_au[k]:.4g} | dBr={diffs_br[k]:+.4f} p_holm={holm_br[k]:.4g}")
+        print(f"  {k:36s} | dAU={diffs_au[k]:+.4f} [{ci95_au[k][0]:+.4f},{ci95_au[k][1]:+.4f}] p_holm={holm_au[k]:.4g} | dBr={diffs_br[k]:+.4f} p_holm={holm_br[k]:.4g}")
 
     # NeuroBench static + workload snapshot (ABCA)
     for m in model_order:
@@ -469,7 +494,7 @@ def main() -> int:
     for k, v in summary["runtime_profile"]["models"].items():
         print(f"  {k:16s} | p50={v['p50_ms']:.3f}ms p95={v['p95_ms']:.3f}ms p99={v['p99_ms']:.3f}ms | {v['throughput_hz']:.0f} Hz")
 
-    out_json = REPO_ROOT / "results" / "tier1_bench_summary.json"
+    out_json = pathlib.Path(args.out)
     out_json.write_text(json.dumps(summary, indent=2))
     print(f"\nSaved {out_json} in {time.monotonic() - t0:.1f}s")
 

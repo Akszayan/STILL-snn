@@ -88,21 +88,27 @@ def make_sim_and_trajs() -> None:
     ax0.set_title("A. Gazebo Sim 8 Arena & TorQ-R1")
 
     labels = {
-        "B1_Nav2": "Nav2 MPPI (Classical)",
-        "B3_GRU_no_replay": "GRU (Online FT, 0 B)",
-        "B4_GRU_replay": "GRU (ER, 256 KiB)",
-        "V2_no_replay": "STILL (Local, 0 B)",
-        "V2_full_256k": "STILL (Local+ER, 256 KiB)",
-        "V2_full_1M": "STILL (Local+ER, 1 MiB)",
+        "B1_Nav2": "Nav2 MPPI (83.3% C)",
+        "B3_GRU_no_replay": "GRU FT 0B (100% C)",
+        "B4_GRU_replay": "GRU ER 256K (100% C)",
+        "B4_MLP_replay": "MLP ER 256K (91.7% C)",
+        "V2_no_replay": "STILL 0B (100% C)",
+        "V2_full_256k": "STILL 256K (100% C)",
+        "V2_full_1M": "STILL 1M (100% C)",
     }
     colors = {
         "B1_Nav2": "#64748B",
         "B3_GRU_no_replay": "#93C5FD",
         "B4_GRU_replay": "#1D4ED8",
+        "B4_MLP_replay": "#15803D",
         "V2_no_replay": "#FCA5A5",
         "V2_full_256k": "#DC2626",
         "V2_full_1M": "#7F1D1D",
     }
+    variants_all7 = [
+        "B1_Nav2", "B3_GRU_no_replay", "B4_GRU_replay", "B4_MLP_replay",
+        "V2_no_replay", "V2_full_256k", "V2_full_1M",
+    ]
 
     for idx, (stage, env_key, title) in enumerate([
         ("B_adapt", "B", "B. Dynamic Arena — Env B (3 Movers)"),
@@ -110,7 +116,7 @@ def make_sim_and_trajs() -> None:
     ], start=1):
         ax = fig.add_subplot(gs[idx])
         al2.draw_env_bg(ax, env_key)
-        for v in al2.VARIANTS:
+        for v in variants_all7:
             runs = al2.load_stage_variant(stage, env_key, v)
             first = True
             for r in runs:
@@ -120,7 +126,7 @@ def make_sim_and_trajs() -> None:
                         continue
                     xs = [p[0] for p in pts]
                     ys = [p[1] for p in pts]
-                    ax.plot(xs, ys, color=colors[v], lw=1.05, alpha=0.58,
+                    ax.plot(xs, ys, color=colors[v], lw=1.0, alpha=0.55,
                             label=(labels[v] if (first and idx == 1) else None))
                     first = False
         ax.set_title(title)
@@ -129,9 +135,9 @@ def make_sim_and_trajs() -> None:
             ax.set_ylabel("y (m)")
 
     handles, lbls = fig.axes[1].get_legend_handles_labels()
-    fig.legend(handles, lbls, loc="lower center", ncol=6, fontsize=7.6, frameon=True,
+    fig.legend(handles, lbls, loc="lower center", ncol=4, fontsize=7.4, frameon=True,
                bbox_to_anchor=(0.54, 0.005))
-    fig.subplots_adjust(left=0.02, right=0.985, top=0.89, bottom=0.22)
+    fig.subplots_adjust(left=0.02, right=0.985, top=0.89, bottom=0.25)
     fig.savefig(OUT / "fig9_sim_and_trajectories.png", dpi=200)
     plt.close(fig)
 
