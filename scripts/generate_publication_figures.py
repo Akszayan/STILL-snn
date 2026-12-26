@@ -202,6 +202,7 @@ def fig1_architecture() -> None:
 
 def fig2_replay_phase_boundary() -> None:
     d = json.load(open(RESULTS / "stress_proof_summary.json"))
+    cb = json.load(open(RESULTS / "seed_clustered_bootstrap_cis.json"))
     ladder = d["replay_ladder_bytes"]
     raw_b = d["raw40_replay_bytes"]
 
@@ -224,9 +225,9 @@ def fig2_replay_phase_boundary() -> None:
         ("GRU", PAL["gru"], "^", "-", "GRU (32.2k, Adam + ER)"),
     ]
     for k, col, mk, ls, lbl in series:
-        ys = [d["replay_curve_auroc"][f"{k}|{b}"]["iqm"] for b in ladder]
-        lo = [d["replay_curve_auroc"][f"{k}|{b}"]["lo"] for b in ladder]
-        hi = [d["replay_curve_auroc"][f"{k}|{b}"]["hi"] for b in ladder]
+        ys = [cb["replay_curve_auroc"][f"{k}|{b}"]["iqm"] for b in ladder]
+        lo = [cb["replay_curve_auroc"][f"{k}|{b}"]["lo"] for b in ladder]
+        hi = [cb["replay_curve_auroc"][f"{k}|{b}"]["hi"] for b in ladder]
         ax1.plot(xp, ys, marker=mk, ms=5.2, lw=2.4, color=col, ls=ls, label=lbl, zorder=4)
         ax1.fill_between(xp, lo, hi, color=col, alpha=0.12, zorder=2)
 
@@ -235,7 +236,7 @@ def fig2_replay_phase_boundary() -> None:
     ax1.set_xlim(-0.35, 6.35)
     ax1.set_ylim(0.64, 0.915)
     ax1.set_xlabel("Replay Buffer Ceiling (% of 4,725-frame A+B+C Stream)")
-    ax1.set_ylabel("Aggregate AUROC IQM (↑, 10k Stratified Bootstrap 95% CI)")
+    ax1.set_ylabel("Aggregate AUROC IQM (↑, 10k Seed-Cluster Bootstrap 95% CI)")
     ax1.set_title("A. Replay-Scarce Continual-Learning Phase Boundary (76-dim)")
     ax1.grid(True, alpha=0.35)
     ax1.legend(fontsize=7.9, loc="lower right", framealpha=0.95)
@@ -251,9 +252,9 @@ def fig2_replay_phase_boundary() -> None:
         ("TCN", PAL["tcn"], "D", "TCN (29.3k, Causal, Adam + ER)"),
     ]
     for k, col, mk, lbl in series40:
-        ys = [d["raw40_auroc"][f"{k}|{b}"]["iqm"] for b in raw_b]
-        lo = [d["raw40_auroc"][f"{k}|{b}"]["lo"] for b in raw_b]
-        hi = [d["raw40_auroc"][f"{k}|{b}"]["hi"] for b in raw_b]
+        ys = [cb["raw40_auroc"][f"{k}|{b}"]["iqm"] for b in raw_b]
+        lo = [cb["raw40_auroc"][f"{k}|{b}"]["lo"] for b in raw_b]
+        hi = [cb["raw40_auroc"][f"{k}|{b}"]["hi"] for b in raw_b]
         ax2.plot(xb, ys, marker=mk, ms=5.3, lw=2.3, color=col, label=lbl, zorder=4)
         ax2.fill_between(xb, lo, hi, color=col, alpha=0.11, zorder=2)
 
@@ -262,14 +263,14 @@ def fig2_replay_phase_boundary() -> None:
         ("SNNv2_Joint|0", PAL["joint_snn"], "STILL Joint (40d)"),
         ("GRU_Joint|0", PAL["joint_gru"], "GRU Joint (40d)"),
     ]:
-        val = d["raw40_auroc"][jm]["iqm"]
+        val = cb["raw40_auroc"][jm]["iqm"]
         ax2.axhline(val, ls=":", lw=1.4, color=col, alpha=0.85, label=f"{lbl}: {val:.3f}")
 
     ax2.set_xticks(xb)
     ax2.set_xticklabels(xbl, fontsize=8.8)
     ax2.set_ylim(0.64, 0.92)
     ax2.set_xlabel("Replay Buffer Ceiling (Raw 40-dim Input — NO Precomputed ΔLiDAR)")
-    ax2.set_ylabel("Aggregate AUROC IQM (↑, 10k Stratified Bootstrap 95% CI)")
+    ax2.set_ylabel("Aggregate AUROC IQM (↑, 10k Seed-Cluster Bootstrap 95% CI)")
     ax2.set_title("B. Raw-Stream Continual Learning Without ΔLiDAR (40-dim)")
     ax2.grid(True, alpha=0.35)
     ax2.legend(fontsize=7.4, loc="lower right", framealpha=0.95)
@@ -282,7 +283,7 @@ def fig2_replay_phase_boundary() -> None:
 
 
 def fig3_zero_replay_proof() -> None:
-    d = json.load(open(RESULTS / "stress_proof_summary.json"))
+    d = json.load(open(RESULTS / "seed_clustered_bootstrap_cis.json"))
     models = ["SNNv2_frozen_fc1", "SNNv2_full", "MLP", "GRU"]
     lbls = ["STILL\n(Frozen-Enc\nLocal)", "STILL\n(3-Layer\nLocal)", "MLP\n(Adam\nOnline FT)", "GRU\n(Adam\nOnline FT)"]
     cols = [PAL["still_frz"], PAL["still_full"], PAL["mlp"], PAL["gru"]]
@@ -342,8 +343,8 @@ def fig3_zero_replay_proof() -> None:
     ax3.set_title("C. Calibration Error at 0 B Replay")
     ax3.grid(axis="y", alpha=0.35)
 
-    fig.suptitle("Memory-Free (0 B Replay) vs. Adam ANNs (n=15 Seeds, 3 Curricula Clustered; Zero-State SGD Outperforms Both — See Fig. 5)",
-                 fontsize=10.6, fontweight="bold", y=0.99)
+    fig.suptitle("Memory-Free (0 B Replay) vs. Adam ANNs (n=15 Seed Clusters, 10k Seed-Cluster Bootstrap 95% CI; SGD Wins — See Fig. 5)",
+                 fontsize=10.3, fontweight="bold", y=0.99)
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(OUT / "fig3_zero_replay_proof.png", dpi=200)
     plt.close(fig)
@@ -414,14 +415,15 @@ def fig5_sparsity_and_supervision() -> None:
     fracs = d["kwta_fracs"]
     xf = np.arange(len(fracs))
     xl = ["Dense\n(0.00)", "Sparse\n(0.20)", "Moderate\n(0.35)"]
+    cb = json.load(open(RESULTS / "seed_clustered_bootstrap_cis.json"))
     for b, col, lbl in [
         (0, PAL["still_frz"], "0 B replay (memory-free)"),
         (16_384, PAL["still_full"], "16 KiB replay (0.7%)"),
         (262_144, PAL["still_er"], "256 KiB replay (12%)"),
     ]:
-        ys = [d["kwta_auroc"][f"kwta_{f:.2f}|{b}"]["iqm"] for f in fracs]
-        lo = [d["kwta_auroc"][f"kwta_{f:.2f}|{b}"]["lo"] for f in fracs]
-        hi = [d["kwta_auroc"][f"kwta_{f:.2f}|{b}"]["hi"] for f in fracs]
+        ys = [cb["kwta_auroc"][f"kwta_{f:.2f}|{b}"]["iqm"] for f in fracs]
+        lo = [cb["kwta_auroc"][f"kwta_{f:.2f}|{b}"]["lo"] for f in fracs]
+        hi = [cb["kwta_auroc"][f"kwta_{f:.2f}|{b}"]["hi"] for f in fracs]
         ax1.plot(xf, ys, marker="o", ms=5.5, lw=2.3, color=col, label=lbl)
         ax1.fill_between(xf, lo, hi, color=col, alpha=0.14)
     ax1.annotate("+0.016\n(p_holm=2.0e-3, n=15)", xy=(2, d["kwta_auroc"]["kwta_0.35|0"]["iqm"]),

@@ -103,8 +103,9 @@ def fig10_total_memory_and_sgd() -> None:
 
 
 def fig11_loo_and_occluded() -> None:
-    loo = DATA["loo_auroc"]
     sc = json.loads((REPO / "results" / "seed_clustered_audit_stats.json").read_text())
+    cb_loo = json.loads((REPO / "results" / "seed_clustered_bootstrap_cis.json").read_text())
+    loo = cb_loo["loo_auroc"]
     hl_n15 = sc["loo_n15"]
     items = [
         ("No_RMS",         "− Local RMS\n(1.2 KiB)"),
@@ -144,7 +145,8 @@ def fig11_loo_and_occluded() -> None:
     ax1.legend(fontsize=7.7, loc="lower right", framealpha=0.95)
 
     # Panel B: Non-Markovian Occluded Intersection (40-dim, n=30)
-    oc = DATA["occluded_cross_auroc"]
+    cb = json.loads((REPO / "results" / "seed_clustered_bootstrap_cis.json").read_text())
+    oc = cb["occluded_cross_auroc"]
     bs = [0, 16_384, 65_536]
     xb = np.arange(len(bs))
     for k, col, mk, ls, lbl in [
