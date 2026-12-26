@@ -93,8 +93,8 @@ def main() -> None:
     ax3.grid(axis="y", alpha=0.35)
     ax3.legend(fontsize=7.6, loc="upper left")
 
-    fig.suptitle("Closed-Loop Gazebo Sim 8 + ROS 2 Jazzy Evaluation — All 7 Controllers (84/84 Clean Stages · 336 Episodes)",
-                 fontsize=11.1, fontweight="bold", y=0.99)
+    fig.suptitle("Closed-Loop Gazebo Sim 8 Evaluation — 7 Controllers (n=3 Seeds · 84/84 Stages · 336 Eps · 73 Contact Eps)",
+                 fontsize=10.7, fontweight="bold", y=0.99)
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(OUT, dpi=200)
     plt.close(fig)

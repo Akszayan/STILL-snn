@@ -164,7 +164,7 @@ def fig1_architecture() -> None:
          "36-dim Risk → Costmap Grid\nOver Unix IPC (0.7–2.2 ms)\nIdentical controller params\nfor all learned branches",
          fc="#F1F5F9", ec="#334155")
     _box(ax, 0.755, 0.31, 0.22, 0.16, "Independent Safety Stop",
-         "Polygon Collision Monitor\nVerified live /bumper/contacts\n(Never solely learned model)",
+         "Polygon Collision Monitor\nBridged Gz contact sensor\n(Never solely learned model)",
          fc="#FFF1F2", ec="#BE123C", tc="#881337")
     _box(ax, 0.755, 0.08, 0.22, 0.17, "Dual-Level Evaluation",
          "L1: rliable IQM · Holm-Bonferroni\nCalibration · NeuroBench Algo\nL2: SPL · Success · Near-Miss · Jerk",
@@ -191,8 +191,8 @@ def fig1_architecture() -> None:
 
     # Curriculum footer ribbon
     ax.text(0.50, 0.028,
-            "Sequential Curricula (No Task IDs):   A → B → C → A  |  C → B → A → C  |  A → B → C → B → C → A    ·    Unseen Holdout: Env U    ·    15 Matched Seeds (L1) / 3 Seeds, 288 Episodes (L2)",
-            ha="center", va="center", fontsize=7.9, color="#334155",
+            "Sequential Curricula (No Task IDs):   A → B → C → A  |  C → B → A → C  |  A → B → C → B → C → A    ·    Unseen Holdout: Env U    ·    15 Independent Seeds (L1) / 3 Seeds, 84 Stages, 336 Eps (L2)",
+            ha="center", va="center", fontsize=7.6, color="#334155",
             bbox=dict(boxstyle="round,pad=0.35", fc="#F1F5F9", ec="#CBD5E1"))
 
     fig.tight_layout(pad=0.4)
@@ -211,9 +211,9 @@ def fig2_replay_phase_boundary() -> None:
     ax1.axvspan(-0.35, 0.45, color="#FEE2E2", alpha=0.55, zorder=0)
     ax1.axvspan(0.45, 4.45, color="#FEF9C3", alpha=0.45, zorder=0)
     ax1.axvspan(4.45, 6.35, color="#DCFCE7", alpha=0.45, zorder=0)
-    ax1.text(0.05, 0.902, "STILL\nWins", ha="center", va="top", fontsize=7.6, fontweight="bold", color="#991B1B")
-    ax1.text(2.45, 0.902, "Zero-BP Parity Zone (4–32 KiB)\nSTILL ties MLP · beats GRU (p ≤ 4.6e-7)", ha="center", va="top", fontsize=7.4, fontweight="bold", color="#854D0E")
-    ax1.text(5.40, 0.902, "High Replay\nMLP+ER Ahead", ha="center", va="top", fontsize=7.4, fontweight="bold", color="#166534")
+    ax1.text(0.05, 0.902, "Beats Adam\n(SGD > STILL)", ha="center", va="top", fontsize=7.0, fontweight="bold", color="#991B1B")
+    ax1.text(2.45, 0.902, "Low-Replay Window (4–32 KiB)\nNo sig. diff vs MLP · >GRU (p_holm ≤ 2.6e-3, n=15)", ha="center", va="top", fontsize=6.9, fontweight="bold", color="#854D0E")
+    ax1.text(5.40, 0.902, "High Replay\nMLP+ER Ahead", ha="center", va="top", fontsize=7.2, fontweight="bold", color="#166534")
 
     xp = np.arange(len(ladder))
     xl = ["0 B\n(0%)", "4 KiB\n(0.2%)", "8 KiB\n(0.4%)", "16 KiB\n(0.7%)", "32 KiB\n(1.5%)", "64 KiB\n(3.0%)", "256 KiB\n(12%)"]
@@ -274,8 +274,8 @@ def fig2_replay_phase_boundary() -> None:
     ax2.grid(True, alpha=0.35)
     ax2.legend(fontsize=7.4, loc="lower right", framealpha=0.95)
 
-    fig.suptitle("Phase Boundary of Zero-Backprop Local Plasticity vs. Gradient Replay (n=45 runs/point, 3 Curricula × 15 Seeds)",
-                 fontsize=12, fontweight="bold", y=0.99)
+    fig.suptitle("Phase Boundary of Zero-Backprop Local Plasticity vs. Adam Replay (n=15 Seeds × 3 Curricula Clustered; See Fig. 5 for SGD)",
+                 fontsize=11.0, fontweight="bold", y=0.99)
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(OUT / "fig2_replay_phase_boundary.png", dpi=200)
     plt.close(fig)
@@ -299,9 +299,9 @@ def fig3_zero_replay_proof() -> None:
     bars = ax1.bar(x, ys, yerr=yerr, capsize=4, color=cols, edgecolor="#1E293B", lw=0.8, width=0.62, zorder=3)
     for b, v in zip(bars, ys):
         ax1.text(b.get_x() + b.get_width() / 2, v - 0.025, f"{v:.3f}", ha="center", va="top", color="white", fontweight="bold", fontsize=8.8)
-    # Significance bracket: STILL (Frozen-Enc) vs MLP
+    # Significance bracket: STILL (Frozen-Enc) vs MLP (Adam) — seed-clustered n=15
     ax1.plot([0, 0, 2, 2], [0.742, 0.749, 0.749, 0.742], color="#0F172A", lw=1.0)
-    ax1.text(1.0, 0.751, "p_holm = 1.95e-10 (***)", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+    ax1.text(1.0, 0.751, "p_holm = 9.77e-4 (n=15 seeds)", ha="center", va="bottom", fontsize=7.2, fontweight="bold")
     ax1.set_xticks(x); ax1.set_xticklabels(lbls, fontsize=8.0)
     ax1.set_ylim(0.60, 0.775)
     ax1.set_ylabel("AUROC IQM (↑ better)")
@@ -342,8 +342,8 @@ def fig3_zero_replay_proof() -> None:
     ax3.set_title("C. Calibration Error at 0 B Replay")
     ax3.grid(axis="y", alpha=0.35)
 
-    fig.suptitle("Memory-Free Continual Learning Proof — Zero Replay Buffer (n=45 runs/model, 10k Stratified Bootstrap 95% CI)",
-                 fontsize=11.8, fontweight="bold", y=0.99)
+    fig.suptitle("Memory-Free (0 B Replay) vs. Adam ANNs (n=15 Seeds, 3 Curricula Clustered; Zero-State SGD Outperforms Both — See Fig. 5)",
+                 fontsize=10.6, fontweight="bold", y=0.99)
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(OUT / "fig3_zero_replay_proof.png", dpi=200)
     plt.close(fig)
@@ -395,8 +395,8 @@ def fig4_comprehensive_cl_ranking() -> None:
     ax2.set_title("B. Calibration Error (Brier ↓)")
     ax2.grid(axis="x", alpha=0.35)
 
-    fig.suptitle("Comprehensive Continual-Learning Benchmark — All 14 Byte-Matched Models (ABCA / CBAC / ABCBCA, n=45 runs/model)",
-                 fontsize=11.6, fontweight="bold", y=0.99)
+    fig.suptitle("Comprehensive Continual-Learning Benchmark — All 14 Byte-Matched Models (n=15 Seeds × 3 Curricula = 45 Clustered Runs)",
+                 fontsize=10.8, fontweight="bold", y=0.99)
     fig.tight_layout(rect=[0, 0, 1, 0.96])
     fig.savefig(OUT / "fig4_comprehensive_cl_ranking.png", dpi=200)
     plt.close(fig)
@@ -420,8 +420,8 @@ def fig5_sparsity_and_supervision() -> None:
         hi = [d["kwta_auroc"][f"kwta_{f:.2f}|{b}"]["hi"] for f in fracs]
         ax1.plot(xf, ys, marker="o", ms=5.5, lw=2.3, color=col, label=lbl)
         ax1.fill_between(xf, lo, hi, color=col, alpha=0.14)
-    ax1.annotate("+0.017\n(non-overlap 95% CI)", xy=(2, d["kwta_auroc"]["kwta_0.35|0"]["iqm"]),
-                 xytext=(1.18, 0.746), fontsize=7.6, color="#7F1D1D", fontweight="bold",
+    ax1.annotate("+0.016\n(p_holm=2.0e-3, n=15)", xy=(2, d["kwta_auroc"]["kwta_0.35|0"]["iqm"]),
+                 xytext=(1.05, 0.748), fontsize=7.2, color="#7F1D1D", fontweight="bold",
                  arrowprops=dict(arrowstyle="->", color="#7F1D1D", lw=1.0))
     ax1.set_xticks(xf); ax1.set_xticklabels(xl, fontsize=8.8)
     ax1.set_ylim(0.70, 0.872)
@@ -448,7 +448,7 @@ def fig5_sparsity_and_supervision() -> None:
     ax2.set_xticks(xs); ax2.set_xticklabels(sl, fontsize=8.8)
     ax2.set_ylim(0.625, 0.848)
     ax2.set_xlabel("Fraction of Stream Frames Providing Delayed Risk Labels")
-    ax2.set_ylabel("Aggregate AUROC IQM (↑, n=45 runs/pt)")
+    ax2.set_ylabel("Aggregate AUROC IQM (↑, n=15 seeds × 3 curricula)")
     ax2.set_title("B. Sparse-Supervision Stress Test (76-dim)")
     ax2.grid(True, alpha=0.35)
     ax2.legend(fontsize=7.6, loc="lower center", ncol=2, framealpha=0.95)

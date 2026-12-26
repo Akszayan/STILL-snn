@@ -56,7 +56,7 @@ def fig10_total_memory_and_sgd() -> None:
     ax1.set_xticklabels(xl, fontsize=7.6)
     ax1.set_ylim(0.65, 0.885)
     ax1.set_xlabel("Replay Buffer Ceiling Only (bytes; *1K = 2 entries < batch 4)")
-    ax1.set_ylabel("Aggregate AUROC IQM (↑, n=45 runs/pt)")
+    ax1.set_ylabel("Aggregate AUROC IQM (↑, n=15 seeds clustered)")
     ax1.set_title("A. Fine-Grained Replay Crossover: Adam vs. SGD vs. STILL")
     ax1.grid(True, alpha=0.35)
     ax1.legend(fontsize=7.3, loc="lower right", framealpha=0.95)
@@ -73,7 +73,7 @@ def fig10_total_memory_and_sgd() -> None:
     ax2.set_xlim(115, 475)
     ax2.set_ylim(0.65, 0.896)
     ax2.set_xlabel("TRUE Total Persistent RAM (KiB: Weights + State + Opt/Meta + Replay)")
-    ax2.set_ylabel("Aggregate AUROC IQM (↑, n=45 runs/pt)")
+    ax2.set_ylabel("Aggregate AUROC IQM (↑, n=15 seeds clustered)")
     ax2.set_title("B. AUROC vs. True Total Persistent Memory (Incl. Adam m+v)")
     ax2.grid(True, alpha=0.35)
     ax2.legend(fontsize=7.3, loc="lower right", framealpha=0.95)
@@ -87,7 +87,8 @@ def fig10_total_memory_and_sgd() -> None:
 
 def fig11_loo_and_occluded() -> None:
     loo = DATA["loo_auroc"]
-    hl = {(r["a"], r["b"]): r["p_holm"] for r in DATA["holm_loo"]}
+    sc = json.loads((REPO / "results" / "seed_clustered_audit_stats.json").read_text())
+    hl_n15 = sc["loo_n15"]
     items = [
         ("No_RMS",         "− Local RMS\n(1.2 KiB)"),
         ("No_AGMP",        "− AGMP Gate\n(32 B)"),
@@ -110,8 +111,8 @@ def fig11_loo_and_occluded() -> None:
     ax1.bar(x - w / 2, d0, width=w, color="#7F1D1D", edgecolor="#1E293B", lw=0.6, label="0 B replay (vs Full 0.713)", zorder=3)
     ax1.bar(x + w / 2, d16, width=w, color="#F97316", edgecolor="#1E293B", lw=0.6, label="16 KiB replay (vs Full 0.833)", zorder=3)
     for i, (k, _) in enumerate(items):
-        p0 = hl.get((f"{k}|0", "Full|0"), 1.0)
-        p16 = hl.get((f"{k}|16384", "Full|16384"), 1.0)
+        p0 = hl_n15.get(f"{k} - Full (0 B)", {}).get("p_holm", 1.0)
+        p16 = hl_n15.get(f"{k} - Full (16384 B)", {}).get("p_holm", 1.0)
         if p0 < 0.01:
             ax1.text(i - w / 2, d0[i] + (0.002 if d0[i] >= 0 else -0.006), "***", ha="center", va="bottom" if d0[i] >= 0 else "top", fontsize=7.5, fontweight="bold")
         if p16 < 0.01:
@@ -120,8 +121,8 @@ def fig11_loo_and_occluded() -> None:
     ax1.set_xticks(x)
     ax1.set_xticklabels([lbl for _, lbl in items], fontsize=7.2)
     ax1.set_ylim(-0.068, 0.052)
-    ax1.set_ylabel("Δ AUROC IQM vs. Full STILL (n=45 runs/pt)")
-    ax1.set_title("A. Leave-One-Out Component Ablation (*** p_holm < 0.01)")
+    ax1.set_ylabel("Δ AUROC IQM vs. Full STILL (n=15 seeds clustered)")
+    ax1.set_title("A. Leave-One-Out Component Ablation (*** p_holm < 0.01, n=15)")
     ax1.grid(axis="y", alpha=0.35)
     ax1.legend(fontsize=7.7, loc="lower right", framealpha=0.95)
 
@@ -147,8 +148,8 @@ def fig11_loo_and_occluded() -> None:
     ax2.set_xticklabels(["0 B\n(0%)", "16 KiB\n(1.1%)", "64 KiB\n(4.4%)"], fontsize=8.4)
     ax2.set_ylim(0.73, 0.945)
     ax2.set_xlabel("Replay Buffer Ceiling (Synthetic Occluded Crossing, 40-dim)")
-    ax2.set_ylabel("Aggregate AUROC IQM (↑, n=30 runs/pt)")
-    ax2.set_title("B. Non-Markovian Occluded Dynamic Intersection")
+    ax2.set_ylabel("Aggregate AUROC IQM (↑, n=15 seeds × 2 curricula)")
+    ax2.set_title("B. Occluded Dynamic Intersection (n=15 Seeds; Joint: n=15)")
     ax2.grid(True, alpha=0.35)
     ax2.legend(fontsize=7.0, loc="lower right", ncol=2, framealpha=0.95)
 
