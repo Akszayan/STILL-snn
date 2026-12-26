@@ -79,17 +79,17 @@ def main() -> None:
         ax2.scatter([d16["rel_drift_mean"]], [d16["auroc_mean"]], color=col, marker=mk, s=95,
                     facecolor=col, edgecolor="#0F172A", lw=1.4, zorder=5)
         offsets = {
-            "MLP_SGD":      (10, 6),
-            "GRU_SGD":      (10, -11),
+            "MLP_SGD":      (22, -4),
+            "GRU_SGD":      (18, -14),
             "STILL_no_RMS": (-26, -15),
             "STILL_full":   (8, -5),
             "MLP_Adam":     (8, -4),
             "GRU_Adam":     (8, -5),
         }
         ax2.annotate(f"{lbl} (0B)", (d0["rel_drift_mean"], d0["auroc_mean"]),
-                     xytext=offsets[k], textcoords="offset points", fontsize=6.6, color="#1E293B")
+                     xytext=offsets[k], textcoords="offset points", fontsize=6.5, color="#1E293B")
         ax2.annotate("16K", (d16["rel_drift_mean"], d16["auroc_mean"]),
-                     xytext=(6, 4 if k != "GRU_SGD" else -10), textcoords="offset points", fontsize=6.2, color=col, fontweight="bold")
+                     xytext=(7, 7 if k == "MLP_SGD" else (4 if k != "GRU_SGD" else -10)), textcoords="offset points", fontsize=6.2, color=col, fontweight="bold")
     ax2.set_xlim(-0.05, 1.65)
     ax2.set_ylim(0.58, 0.86)
     ax2.set_xlabel("Mean Final Relative Weight Drift  ||W_final − W_0||₂ / ||W_0||₂")

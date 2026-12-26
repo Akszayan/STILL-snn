@@ -18,7 +18,7 @@
 
 Does a spiking neural network with online local plasticity outperform conventional gradient-based ANNs in continual mobile robot navigation — when both paradigms receive identical inputs, targets, parameter counts, and audited byte budgets?
 
-We evaluated **STILL** (*multi-timescale PLIF + OTTT-inspired neuron-local rate traces + per-neuron RMS scaling + per-neuron metaplasticity + AGMP-inspired loss-surprise gate*) against parameter-matched **`MLP`**, **`GRU`**, and causal **`TCN`** baselines (both **Adam** and **zero-state SGD**, plus `ER`, `DER++`, `A-GEM`, and offline `Joint` bounds). All inferential tests cluster curricula per seed (**`n=15` independent seed-level units**; exact two-sided Wilcoxon lower bound `2/2¹⁵ = 6.10×10⁻⁵`, Holm-Bonferroni corrected, paired 95% t-CIs).
+We evaluated **STILL** (*multi-timescale PLIF + OTTT-inspired neuron-local rate traces + per-neuron RMS scaling + per-neuron metaplasticity + AGMP-inspired loss-surprise gate*) against approximately parameter-matched **`MLP`**, **`GRU`**, and causal **`TCN`** baselines (both **Adam** and **zero-state SGD**, plus `ER`, `DER++`, `A-GEM`, and offline `Joint` bounds). All inferential tests cluster curricula per seed (**`n=15` independent seed-level units**; exact two-sided Wilcoxon lower bound `2/2¹⁵ = 6.10×10⁻⁵`, Holm-Bonferroni corrected, paired 95% t-CIs).
 
 **There is no blanket winner — there is a sharp memory–optimizer phase boundary and a shared three-zone Pareto frontier over true persistent RAM:**
 

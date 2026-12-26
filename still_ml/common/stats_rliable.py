@@ -49,6 +49,33 @@ def stratified_bootstrap_ci(
     return point, lo, hi
 
 
+def cluster_bootstrap_ci(
+    by_seed: np.ndarray | list[list[float]],
+    stat_fn=interquartile_mean,
+    n_boot: int = 10_000,
+    alpha: float = 0.05,
+    seed: int = 0,
+) -> tuple[float, float, float]:
+    """Return (point_est, ci_low, ci_high) resampling independent seed clusters.
+
+    by_seed has shape [n_seeds, n_curricula]; each bootstrap draw samples n_seeds
+    seed rows with replacement, preserving all curricula within each seed cluster.
+    """
+    mat = np.asarray(by_seed, dtype=np.float64)
+    if mat.ndim == 1:
+        mat = mat[:, None]
+    n_seeds = mat.shape[0]
+    point = float(stat_fn(mat.reshape(-1)))
+    rng = np.random.default_rng(seed)
+    boots = np.empty(n_boot, dtype=np.float64)
+    for b in range(n_boot):
+        idx = rng.integers(0, n_seeds, size=n_seeds)
+        boots[b] = stat_fn(mat[idx].reshape(-1))
+    lo = float(np.percentile(boots, 100.0 * (alpha / 2.0)))
+    hi = float(np.percentile(boots, 100.0 * (1.0 - alpha / 2.0)))
+    return point, lo, hi
+
+
 def holm_bonferroni(p_values: dict[str, float]) -> dict[str, float]:
     """Apply Holm-Bonferroni step-down family-wise error correction to a dict of p-values."""
     items = sorted(p_values.items(), key=lambda kv: (1.0 if np.isnan(kv[1]) else kv[1]))

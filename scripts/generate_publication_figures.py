@@ -211,7 +211,7 @@ def fig2_replay_phase_boundary() -> None:
     ax1.axvspan(-0.35, 0.45, color="#FEE2E2", alpha=0.55, zorder=0)
     ax1.axvspan(0.45, 4.45, color="#FEF9C3", alpha=0.45, zorder=0)
     ax1.axvspan(4.45, 6.35, color="#DCFCE7", alpha=0.45, zorder=0)
-    ax1.text(0.05, 0.902, "Beats Adam\n(SGD > STILL)", ha="center", va="top", fontsize=7.0, fontweight="bold", color="#991B1B")
+    ax1.text(0.11, 0.902, "Beats Adam\n(SGD > STILL)", ha="center", va="top", fontsize=6.7, fontweight="bold", color="#991B1B")
     ax1.text(2.45, 0.902, "Low-Replay Window (4–32 KiB)\nNo sig. diff vs MLP · >GRU (p_holm ≤ 2.6e-3, n=15)", ha="center", va="top", fontsize=6.9, fontweight="bold", color="#854D0E")
     ax1.text(5.40, 0.902, "High Replay\nMLP+ER Ahead", ha="center", va="top", fontsize=7.2, fontweight="bold", color="#166534")
 
@@ -353,7 +353,8 @@ def fig4_comprehensive_cl_ranking() -> None:
     t1_path = RESULTS / "tier1_bench_summary_n15.json"
     if not t1_path.exists():
         t1_path = RESULTS / "tier1_bench_summary.json"
-    d = json.load(open(t1_path))["rliable"]
+    raw_t1 = json.load(open(t1_path))
+    d = raw_t1.get("rliable_seed_clustered", raw_t1["rliable"])
     color_map = {
         "SNNv2_Joint": PAL["joint_snn"],
         "GRU_Joint": PAL["joint_gru"],
@@ -386,7 +387,7 @@ def fig4_comprehensive_cl_ranking() -> None:
         ax1.text(v + he + 0.0025, yi, f"{v:.3f}", va="center", ha="left", fontsize=8.1, fontweight="bold", color="#0F172A")
     ax1.set_yticks(y); ax1.set_yticklabels(names, fontsize=8.4)
     ax1.set_xlim(0.67, 0.928)
-    ax1.set_xlabel("Aggregate AUROC IQM (↑ better, 10k Stratified Bootstrap 95% CI)")
+    ax1.set_xlabel("Aggregate AUROC IQM (↑ better, 10k Seed-Cluster Bootstrap 95% CI)")
     ax1.set_title("A. Ranking — All 14 Models")
     ax1.grid(axis="x", alpha=0.35)
 
