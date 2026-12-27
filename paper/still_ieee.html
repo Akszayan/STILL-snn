@@ -380,6 +380,40 @@
     <strong>Scope and Reporting Note (NeuroBench [5]):</strong> Because all experiments execute on conventional CPU and GPU hardware without physical neuromorphic processors, <em>System Track: not reported</em>. Analytical 45&nbsp;nm complementary metal–oxide–semiconductor (CMOS) energy estimates in Table&nbsp;VI correspond strictly to the <em>Algorithm Track</em> and do not represent measured software energy savings. Offline Stage-0 warm-starting uses surrogate-gradient BPTT; all online adaptation inside STILL runs under <code>@torch.no_grad()</code> without backpropagation.
   </div>
 
+  <!-- ==================== NOMENCLATURE TABLE ==================== -->
+  <div class="table-wrap span-block" style="margin: 4pt 0 5pt 0;">
+    <div class="table-caption"><strong>Nomenclature</strong>Abbreviations and Definitions of Models, Architectures, Algorithms, Metrics, Units, and Robotics Terms</div>
+    <table style="font-size: 6.45pt; line-height: 1.15;">
+      <thead>
+        <tr>
+          <th style="width:12%;">Term</th><th style="width:38%;">Full Form / Definition</th>
+          <th style="width:12%;">Term</th><th style="width:38%;">Full Form / Definition</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>STILL</strong></td><td>Spike-Timed Incremental Local Learning (proposed SNN framework)</td><td><strong>MLP</strong></td><td>Multilayer Perceptron (feedforward SiLU baseline, 33,632 parameters)</td></tr>
+        <tr><td><strong>SNN / ANN</strong></td><td>Spiking Neural Network / Artificial Neural Network</td><td><strong>GRU</strong></td><td>Gated Recurrent Unit (recurrent ANN baseline, 32,228 parameters)</td></tr>
+        <tr><td><strong>LIF / PLIF</strong></td><td>Leaky Integrate-and-Fire / Parametric LIF (learnable decay &beta;)</td><td><strong>TCN</strong></td><td>Temporal Convolutional Network (causal 1D-convolutional, 29,348 parameters)</td></tr>
+        <tr><td><strong>DH-LIF</strong></td><td>Dendritic Heterogeneity LIF (multi-timescale spiking neuron)</td><td><strong>SiLU</strong></td><td>Sigmoid Linear Unit activation (<em>x</em>&middot;&sigma;(<em>x</em>))</td></tr>
+        <tr><td><strong>OTTT</strong></td><td>Online Training Through Time (neuron-local trace paradigm)</td><td><strong>SGD / Adam</strong></td><td>Stochastic Gradient Descent / Adaptive Moment Estimation (<em>m+v</em>)</td></tr>
+        <tr><td><strong>TMC</strong></td><td>Temporal Model Calibration (per-timestep auxiliary loss)</td><td><strong>ER / FT</strong></td><td>Experience Replay (reservoir buffer) / Online Fine-Tuning (0&nbsp;B)</td></tr>
+        <tr><td><strong>AGMP</strong></td><td>Astrocyte-Gated Multi-timescale Plasticity (loss-surprise gate reference)</td><td><strong>DER++</strong></td><td>Dark Experience Replay++ (logit distillation and label replay)</td></tr>
+        <tr><td><strong>TACOS</strong></td><td>Task-Agnostic Continual Learning in SNNs (metaplasticity reference)</td><td><strong>A-GEM</strong></td><td>Averaged Gradient Episodic Memory (gradient projection continual learning)</td></tr>
+        <tr><td><strong>CLP-SNN</strong></td><td>Continual Learning Plasticity SNN (Loihi&nbsp;2 prototype and &nu;<sub><em>i</em></sub> reference)</td><td><strong>CL / BPTT</strong></td><td>Continual Learning / Backpropagation Through Time</td></tr>
+        <tr><td><strong>e-prop / eRBP</strong></td><td>Eligibility Propagation / Event-Driven Random Backpropagation</td><td><strong>BCE / EMA</strong></td><td>Binary Cross-Entropy / Exponential Moving Average</td></tr>
+        <tr><td><strong>kWTA</strong></td><td><em>k</em>-Winners-Take-All (soft lateral-inhibition sparse coding)</td><td><strong>RMS</strong></td><td>Root Mean Square (per-neuron adaptive update normalizer)</td></tr>
+        <tr><td><strong>AUROC</strong></td><td>Area Under the Receiver Operating Characteristic Curve</td><td><strong>ECE / Brier</strong></td><td>Expected Calibration Error / Brier Probability Error Score</td></tr>
+        <tr><td><strong>IQM / CI</strong></td><td>Interquartile Mean (middle 50%) / Confidence Interval</td><td><strong>TOST</strong></td><td>Two One-Sided Tests (formal statistical equivalence procedure)</td></tr>
+        <tr><td><strong>SPL</strong></td><td>Success weighted by Path Length (navigation efficiency metric)</td><td><strong>MPPI</strong></td><td>Model Predictive Path Integral (Nav2 trajectory controller)</td></tr>
+        <tr><td><strong>AMCL</strong></td><td>Adaptive Monte Carlo Localization (particle-filter localization)</td><td><strong>ROS&nbsp;2 / IPC</strong></td><td>Robot Operating System&nbsp;2 / Inter-Process Communication (Unix socket)</td></tr>
+        <tr><td><strong>LiDAR / IMU</strong></td><td>Light Detection and Ranging / Inertial Measurement Unit</td><td><strong>DART</strong></td><td>Dynamic Animation and Robotics Toolkit (Gazebo physics solver)</td></tr>
+        <tr><td><strong>TF / CAD / STL</strong></td><td>Transform Tree / Computer-Aided Design / Stereolithography Mesh</td><td><strong>MAC / SynOp</strong></td><td>Multiply–Accumulate Operation / Synaptic Operation (event-driven)</td></tr>
+        <tr><td><strong>RSS / CMOS</strong></td><td>Resident Set Size (peak RAM) / Complementary Metal–Oxide–Semiconductor</td><td><strong>KiB / MiB</strong></td><td>Binary Kibibyte (1,024&nbsp;B) / Binary Mebibyte (1,048,576&nbsp;B)</td></tr>
+        <tr class="last"><td><strong>FP32 / INT8</strong></td><td>32-bit Floating-Point / 8-bit Integer numerical precision</td><td><strong>SRAM / CUDA</strong></td><td>Static Random-Access Memory / Compute Unified Device Architecture</td></tr>
+      </tbody>
+    </table>
+  </div>
+
   <!-- ==================== SECTION II ==================== -->
   <h2>II. Related Work</h2>
   <p class="noindent">
